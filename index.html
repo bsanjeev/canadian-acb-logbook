@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Non-Registered Adjusted Cost Base (ACB) Logbook</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-subtle: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #1e3a8a;
+    --primary-hover: #172554;
+    --primary-soft: #eff6ff;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --success: #15803d;
+    --success-bg: #f0fdf4;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .container { max-width: 1380px; margin: 0 auto; padding: 24px 20px 64px; }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand p { margin: 3px 0 0; font-size: 0.85rem; color: var(--text-muted); }
+  .badge-can {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid #bfdbfe;
+  }
+  .sync-pill {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid #bbf7d0;
+  }
+  .sync-pill.dirty { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  button {
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 8px 13px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+  .btn-secondary:hover:not(:disabled) { background: var(--surface-subtle); }
+  .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+  .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+  /* Prominent Storage & Self-Save Notice */
+  .storage-notice {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #d97706;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 0.84rem;
+    color: #78350f;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .storage-notice strong { color: #451a03; }
+  .storage-notice-text { flex: 1; min-width: 260px; }
+
+  .tabs-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 20px;
+    overflow-x: auto;
+  }
+  .tab-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    position: relative;
+    bottom: -2px;
+  }
+  .tab-item.active {
+    background: var(--surface);
+    color: var(--primary);
+    border-color: var(--border);
+    border-bottom: 2px solid var(--surface);
+  }
+  .tab-name { outline: none; min-width: 36px; padding: 1px 4px; border-radius: 4px; }
+  .tab-name[contenteditable="true"] { background: var(--primary-soft); color: var(--primary); box-shadow: 0 0 0 2px #93c5fd; }
+  .tab-edit-icon { font-size: 0.75rem; opacity: 0.55; padding: 2px 4px; border-radius: 4px; }
+  .tab-controls { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; padding-bottom: 4px; }
+  .tab-action-btn {
+    width: 30px; height: 30px; padding: 0; justify-content: center;
+    border-radius: 7px; font-size: 1rem; font-weight: 700;
+    background: var(--surface); border: 1px solid var(--border-strong); color: var(--text);
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: stretch;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .pos-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 8px; }
+  .ticker-pill {
+    font-weight: 700;
+    font-size: 0.92rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+  .pos-subtitle { font-size: 0.78rem; color: var(--text-muted); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pos-remove-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .pos-remove-btn:hover { background: var(--danger-bg); color: var(--danger); }
+
+  .add-position-card {
+    background: var(--surface-subtle);
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    min-height: 148px;
+    transition: all 0.15s ease;
+    color: var(--text-muted);
+  }
+  .add-position-card:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .add-plus-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    box-shadow: var(--shadow);
+  }
+  .add-position-card:hover .add-plus-circle {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 640px) { .metrics-row { grid-template-columns: repeat(2, 1fr); } }
+  .metric-box { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 8px; padding: 10px 10px; }
+  .metric-label { font-size: 0.69rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+  .metric-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.98rem; font-weight: 600; color: var(--text); }
+  .metric-sub { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+  .gain-pos { color: var(--success) !important; }
+  .gain-neg { color: var(--danger) !important; }
+
+  .form-card { margin-bottom: 20px; }
+  .form-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+  .form-header h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+  .roc-toggle-hint {
+    font-size: 0.8rem; color: var(--primary); background: var(--primary-soft);
+    padding: 4px 10px; border-radius: 6px; cursor: pointer; border: 1px solid #bfdbfe; font-weight: 500;
+  }
+  .entry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 0.76rem; font-weight: 600; color: var(--text-muted); }
+  .field input, .field select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border-strong);
+    border-radius: 7px; font-size: 0.88rem; font-family: inherit; background: #fff; color: var(--text);
+  }
+  .field select:disabled, .field input:disabled {
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+  .mono-input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; }
+
+  .no-positions-notice {
+    background: var(--primary-soft);
+    border: 1px solid #bfdbfe;
+    color: var(--primary);
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .roc-info-box {
+    display: none; margin-top: 14px; padding: 14px 16px;
+    background: #f8fafc; border-left: 4px solid var(--primary); border-radius: 6px; font-size: 0.83rem; color: #334155;
+  }
+  .roc-info-box.open { display: block; }
+
+  .table-card { padding: 0; overflow: hidden; }
+  .table-top {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .table-top h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filter-btn { padding: 4px 10px; font-size: 0.78rem; border-radius: 6px; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text-muted); }
+  .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th {
+    background: var(--surface-subtle); color: var(--text-muted); font-weight: 600; font-size: 0.72rem;
+    text-transform: uppercase; text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  th.num, td.num { text-align: right; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td.num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.81rem; }
+  .type-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+  .type-drip { background: #e0e7ff; color: #3730a3; }
+  .type-manual { background: #f1f5f9; color: #334155; }
+  .type-roc { background: #fef3c7; color: #92400e; }
+  .type-sell { background: #fee2e2; color: #991b1b; }
+  .empty-state { padding: 36px 20px; text-align: center; color: var(--text-muted); font-size: 0.88rem; }
+
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+    z-index: 100; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: 12px; max-width: 480px; width: 100%; padding: 22px 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); }
+  .modal h3 { margin: 0 0 8px; font-size: 1.08rem; }
+  .modal p { margin: 0 0 14px; font-size: 0.85rem; color: var(--text-muted); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+    padding: 10px 16px; border-radius: 8px; font-size: 0.84rem; font-weight: 500;
+    opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.2s ease; z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  footer.disclaimer {
+    margin-top: 28px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  @media print {
+    @page { size: landscape; margin: 8mm; }
+    .toolbar, .form-card, .tab-controls, .add-position-card, .pos-remove-btn, .storage-notice, .no-print { display: none !important; }
+    body { background: #fff; font-size: 11px; }
+    .container { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+    header { margin-bottom: 10px; }
+    .brand h1 { font-size: 1.15rem; }
+    .brand p { font-size: 0.75rem; }
+    .summary-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .card { box-shadow: none; border: 1px solid #cbd5e1; padding: 10px 12px; }
+    .table-card { overflow: visible !important; break-inside: auto; }
+    .table-top { padding: 8px 12px; }
+    .table-wrap { overflow: visible !important; width: 100% !important; }
+    table { width: 100% !important; table-layout: auto; font-size: 0.68rem !important; }
+    th, td { padding: 5px 5px !important; white-space: normal !important; word-break: break-word; }
+    th.num, td.num { white-space: nowrap !important; font-size: 0.67rem !important; }
+    tr { break-inside: avoid; }
+    footer.disclaimer { margin-top: 12px; font-size: 0.68rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="printable-area">
+  <header>
+    <div class="brand">
+      <h1>
+        Non-Registered Adjusted Cost Base (ACB) Logbook
+        <span class="badge-can">CRA Average Cost Method</span>
+        <span class="sync-pill" id="syncStatus">✅ Saved in File</span>
+      </h1>
+      <p>100% offline, self-contained logbook for DRIP reinvestments, manual purchases, Return of Capital (ROC), and capital gains.</p>
+    </div>
+    <div class="toolbar no-print">
+      <button class="btn-primary" id="saveFileBtn" onclick="saveSelfContainedFile()" title="Save all entries directly into this HTML file">
+        💾 Save Logbook File
+      </button>
+      <button class="btn-secondary" onclick="exportTaxCsv()" title="Export calculated Schedule 3 ledger as a CSV spreadsheet">
+        📊 Export CSV
+      </button>
+      <button class="btn-secondary" onclick="window.print()">📄 Save / Print Year PDF</button>
+      <button class="btn-danger" onclick="promptResetAll()" title="Erase all entries and reset back to a clean 2026 tab">⚠️ Reset All</button>
+    </div>
+  </header>
+
+  <!-- Prominent Self-Saving Storage Notice -->
+  <div class="storage-notice no-print" id="storageNotice">
+    <div class="storage-notice-text">
+      <strong>🔒 Private Offline Storage — How Saving Works:</strong>
+      Your entries auto-save temporarily in your browser cache, which will be cleared if you wipe browser site data or move this file.
+      Click <strong>💾 Save Logbook File</strong> after logging transactions to embed your data permanently right inside this <code>.html</code> file (overwriting your existing file in Chrome/Edge, or downloading an updated copy in Safari/Firefox).
+    </div>
+    <button type="button" class="btn-secondary btn-sm" onclick="saveSelfContainedFile()">💾 Save Now</button>
+  </div>
+
+  <!-- Main Workspace -->
+  <div id="mainWorkspace">
+    <div class="tabs-bar" id="tabsBar"></div>
+
+    <!-- Dynamic Position Summary Cards + "+" Add Position Card -->
+    <div class="summary-grid" id="summaryGrid"></div>
+
+    <!-- Transaction Entry Form -->
+    <div class="card form-card no-print">
+      <div class="form-header">
+        <h2>Add Transaction to <span class="active-year-label">2026</span></h2>
+        <button type="button" class="roc-toggle-hint" onclick="toggleRocInfo()">
+          ℹ️ CRA ACB, ROC &amp; Disposition Rules
+        </button>
+      </div>
+
+      <div class="no-positions-notice" id="noPositionsNotice" style="display:none;">
+        <span>Start by adding your first equity, ETF, or security position using the <strong>+ Add New Position</strong> card above.</span>
+        <button type="button" class="btn-primary btn-sm" onclick="openAddPositionModal()">+ Add First Position</button>
+      </div>
+
+      <form id="txForm" onsubmit="addTransaction(event)">
+        <div class="entry-grid">
+          <div class="field">
+            <label for="txDate">Transaction Date</label>
+            <input type="date" id="txDate" required />
+          </div>
+          <div class="field">
+            <label for="txSecurity">Equity / Security</label>
+            <select id="txSecurity" required></select>
+          </div>
+          <div class="field">
+            <label for="txType">Entry Type</label>
+            <select id="txType" onchange="onTypeChange()" required>
+              <option value="DRIP">DRIP (Reinvestment)</option>
+              <option value="Manual">Manual Purchase</option>
+              <option value="ROC">Return of Capital (ROC)</option>
+              <option value="Sell">Sell / Disposition</option>
+            </select>
+          </div>
+          <div class="field" id="sharesField">
+            <label for="txShares" id="sharesLabel">Quantity Bought (Units)</label>
+            <input type="number" id="txShares" class="mono-input" step="0.0001" min="0" placeholder="0.0000" required />
+          </div>
+          <div class="field" id="priceField">
+            <label for="txPrice" id="priceLabel">Amount / Unit ($ CAD)</label>
+            <input type="number" id="txPrice" class="mono-input" step="0.0001" min="0" placeholder="0.0000" required />
+          </div>
+          <div class="field" id="rocField" style="display:none;">
+            <label for="txRocPerShare">ROC / Unit ($ CAD) <small>(or leave 0 if using Total)</small></label>
+            <input type="number" id="txRocPerShare" class="mono-input" step="0.0001" min="0" placeholder="0.0000" />
+          </div>
+          <div class="field">
+            <label for="txNotes">Notes (Optional)</label>
+            <input type="text" id="txNotes" placeholder="e.g., Monthly DRIP / T3 Box 42" />
+          </div>
+          <div class="field">
+            <button type="submit" id="addEntryBtn" class="btn-primary" style="width:100%; justify-content:center; height:38px;">
+              + Add Entry
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="roc-info-box" id="rocInfoBox">
+        <strong>Canadian Non-Registered ACB &amp; Capital Gains Rules (Schedule 3):</strong>
+        <ul style="margin:6px 0 0 18px; padding:0;">
+          <li><strong>Manual Purchases &amp; DRIP Reinvestments:</strong> Both add <code>Quantity × Price per Unit</code> to your Total ACB and recalculate your weighted-average ACB/unit.</li>
+          <li><strong>Return of Capital (ROC — T3 Slip Box 42):</strong> Reduces your Total ACB without changing your unit count.</li>
+          <li><strong>Sell / Disposition:</strong> Subtracts <code>Units Sold × Current ACB/Unit</code> from your Total ACB (keeping your per-unit ACB unchanged for remaining units) and calculates <strong>Realized Capital Gain/Loss</strong> = <code>Proceeds − ACB of Units Sold</code>. (Watch CRA's 30-day superficial loss rule if a purchase or DRIP occurs within 30 days of a sale at a loss.)</li>
+          <li><strong>Pool Identical Securities:</strong> If you hold the same ticker across multiple non-registered brokerage accounts, CRA requires pooling them together in one ACB logbook. Exclude TFSA/RRSP/FHSA accounts.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Ledger Table -->
+    <div class="card table-card">
+      <div class="table-top">
+        <h2><span class="active-year-label">2026</span> Transaction Ledger</h2>
+        <div class="filter-pills no-print" id="filterPills"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Security</th>
+              <th>Type</th>
+              <th class="num">Units (+/-)</th>
+              <th class="num">Price / Unit</th>
+              <th class="num">Total / Proceeds</th>
+              <th class="num">Running Units</th>
+              <th class="num">Running Total ACB</th>
+              <th class="num">Running ACB / Unit</th>
+              <th class="num">Realized Gain/Loss</th>
+              <th>Notes</th>
+              <th class="no-print">Action</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer class="disclaimer">
+    For personal record-keeping and informational purposes only. Verify annual T3/T5 slips and Schedule 3 figures before filing with the CRA.
+  </footer>
+</div>
+
+<!-- Edit Transaction Modal -->
+<div class="modal-backdrop" id="editTxModal">
+  <div class="modal">
+    <h3>Edit Transaction Entry</h3>
+    <p>Modify the transaction details below. All running ACB balances across all tabs will automatically recalculate.</p>
+    <form onsubmit="confirmEditTransaction(event)">
+      <input type="hidden" id="editTxId" />
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
+        <div class="field">
+          <label for="editTxDate">Transaction Date</label>
+          <input type="date" id="editTxDate" required />
+        </div>
+        <div class="field">
+          <label for="editTxSecurity">Equity / Security</label>
+          <select id="editTxSecurity" required></select>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="editTxType">Entry Type</label>
+        <select id="editTxType" onchange="onEditTypeChange()" required>
+          <option value="DRIP">DRIP (Reinvestment)</option>
+          <option value="Manual">Manual Purchase</option>
+          <option value="ROC">Return of Capital (ROC)</option>
+          <option value="Sell">Sell / Disposition</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
+        <div class="field" id="editSharesField">
+          <label for="editTxShares" id="editSharesLabel">Quantity Bought (Units)</label>
+          <input type="number" id="editTxShares" class="mono-input" step="0.0001" min="0" required />
+        </div>
+        <div class="field" id="editPriceField">
+          <label for="editTxPrice" id="editPriceLabel">Amount / Unit ($ CAD)</label>
+          <input type="number" id="editTxPrice" class="mono-input" step="0.0001" min="0" required />
+        </div>
+      </div>
+      <div class="field" id="editRocField" style="display:none; margin-bottom:12px;">
+        <label for="editTxRocPerShare">ROC / Unit ($ CAD) <small>(or leave 0 if using Total)</small></label>
+        <input type="number" id="editTxRocPerShare" class="mono-input" step="0.0001" min="0" />
+      </div>
+      <div class="field">
+        <label for="editTxNotes">Notes (Optional)</label>
+        <input type="text" id="editTxNotes" placeholder="e.g., Monthly DRIP / T3 Box 42" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal('editTxModal')">Cancel</button>
+        <button type="submit" class="btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add New Position Modal -->
+<div class="modal-backdrop" id="addPositionModal">
+  <div class="modal">
+    <h3>Add Non-Registered Position</h3>
+    <p>Add a stock, ETF, or security ticker. It will immediately appear as a summary card, filter pill, and option in the Equity dropdown.</p>
+    <form onsubmit="confirmAddPosition(event)">
+      <div class="field" style="margin-bottom:12px;">
+        <label for="newPosSymbol">Ticker Symbol (e.g., XEQT, VFV, TD, ENB)</label>
+        <input type="text" id="newPosSymbol" class="mono-input" style="text-transform:uppercase;" maxlength="12" placeholder="XEQT" required />
+      </div>
+      <div class="field">
+        <label for="newPosName">Security Name / Description (Optional)</label>
+        <input type="text" id="newPosName" placeholder="e.g., iShares Core Equity ETF Portfolio" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal('addPositionModal')">Cancel</button>
+        <button type="submit" class="btn-primary">+ Add Position</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Year Tab Confirmation Modal -->
+<div class="modal-backdrop" id="deleteModal">
+  <div class="modal">
+    <h3>Delete Year Tab "<span id="delTabName"></span>"?</h3>
+    <p>This will permanently remove the <strong id="delTabName2"></strong> tab and all <strong id="delTabCount">0</strong> entries inside it.</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn-danger" onclick="confirmDeleteTab()">Yes, Delete Tab</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset All Confirmation Modal -->
+<div class="modal-backdrop" id="resetAllModal">
+  <div class="modal">
+    <h3 style="color:var(--danger);">⚠️ Reset Entire ACB Logbook?</h3>
+    <p>This will permanently erase <strong>all transactions across every year tab</strong>, remove any tabs after <strong>2026</strong>, and clear all tracked positions.</p>
+    <p style="font-weight:600; color:var(--text);">This action cannot be undone (unless you open an earlier saved .html copy).</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('resetAllModal')">Cancel</button>
+      <button class="btn-danger" style="background:var(--danger); color:#fff;" onclick="confirmResetAll()">Yes, Reset Everything to 2026</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="embedded-data" type="application/json">{"savedAt":null,"tabs":[{"id":"tab-2026","name":"2026","entries":[]}],"positions":[]}</script>
+
+<script>
+  const LOCAL_STORAGE_KEY = 'canadian_acb_logbook_v1';
+
+  const PILL_PALETTES = [
+    { bg: '#f0fdfa', color: '#0f766e', border: '#99f6e4' },
+    { bg: '#fffbeb', color: '#b45309', border: '#fde68a' },
+    { bg: '#eff6ff', color: '#1d4ed8', border: '#bfdbfe' },
+    { bg: '#faf5ff', color: '#7e22ce', border: '#e9d5ff' },
+    { bg: '#fdf2f8', color: '#be185d', border: '#fbcfe8' },
+    { bg: '#ecfdf5', color: '#047857', border: '#a7f3d0' }
+  ];
+
+  function loadInitialState() {
+    let embedded = { savedAt: null, tabs: [{ id: 'tab-2026', name: '2026', entries: [] }], positions: [] };
+    try {
+      const tag = document.getElementById('embedded-data');
+      if (tag && tag.textContent.trim()) {
+        embedded = JSON.parse(tag.textContent.trim());
+      }
+    } catch (e) {}
+
+    let cached = null;
+    try {
+      const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (raw) cached = JSON.parse(raw);
+    } catch (e) {}
+
+    // Use whichever snapshot is newer (embedded file data vs browser localStorage cache)
+    const embeddedTime = embedded && embedded.savedAt ? Date.parse(embedded.savedAt) : 0;
+    const cachedTime = cached && cached.updatedAt ? Date.parse(cached.updatedAt) : 0;
+
+    if (cached && cachedTime > embeddedTime && Array.isArray(cached.tabs) && cached.tabs.length > 0) {
+      return {
+        tabs: cached.tabs,
+        positions: Array.isArray(cached.positions) ? cached.positions : [],
+        hasUnsavedFileChanges: true
+      };
+    }
+
+    return {
+      tabs: (embedded && Array.isArray(embedded.tabs) && embedded.tabs.length > 0)
+        ? embedded.tabs
+        : [{ id: 'tab-2026', name: '2026', entries: [] }],
+      positions: (embedded && Array.isArray(embedded.positions)) ? embedded.positions : [],
+      hasUnsavedFileChanges: false
+    };
+  }
+
+  const loaded = loadInitialState();
+
+  const state = {
+    tabs: loaded.tabs,
+    positions: loaded.positions,
+    activeTabId: loaded.tabs[0].id,
+    filterSecurity: 'ALL',
+    hasUnsavedFileChanges: loaded.hasUnsavedFileChanges,
+    fileHandle: null
+  };
+
+  function getBadgeStyle(symbol) {
+    const idx = state.positions.findIndex(p => p.symbol === symbol);
+    const pal = PILL_PALETTES[(idx >= 0 ? idx : 0) % PILL_PALETTES.length];
+    return `background:${pal.bg}; color:${pal.color}; border:1px solid ${pal.border};`;
+  }
+
+  function updateSyncPill() {
+    const el = document.getElementById('syncStatus');
+    const saveBtn = document.getElementById('saveFileBtn');
+    if (!el) return;
+
+    if (state.hasUnsavedFileChanges) {
+      el.textContent = '⚠️ Unsaved File Changes';
+      el.classList.add('dirty');
+      if (saveBtn) saveBtn.textContent = '💾 Save Logbook File *';
+    } else {
+      el.textContent = '✅ Saved in File';
+      el.classList.remove('dirty');
+      if (saveBtn) saveBtn.textContent = '💾 Save Logbook File';
+    }
+  }
+
+  function persistToBrowserCache() {
+    state.hasUnsavedFileChanges = true;
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
+        updatedAt: new Date().toISOString(),
+        tabs: state.tabs,
+        positions: state.positions
+      }));
+    } catch (e) {}
+    updateSyncPill();
+  }
+
+  function buildSelfContainedHtmlString() {
+    const savedAt = new Date().toISOString();
+    const payload = {
+      savedAt: savedAt,
+      tabs: state.tabs,
+      positions: state.positions
+    };
+
+    // Safely escape closing script tags inside JSON
+    const safeJson = JSON.stringify(payload).replace(/<\/script/gi, '<\/script');
+
+    // Update the embedded JSON tag in a cloned document so dynamic DOM table rows aren't duplicated
+    const docClone = document.documentElement.cloneNode(true);
+    const dataTag = docClone.querySelector('#embedded-data');
+    if (dataTag) {
+      dataTag.textContent = safeJson;
+    }
+
+    // Reset transient UI states inside the saved HTML snapshot
+    const syncEl = docClone.querySelector('#syncStatus');
+    if (syncEl) {
+      syncEl.textContent = '✅ Saved in File';
+      syncEl.classList.remove('dirty');
+    }
+    const saveBtn = docClone.querySelector('#saveFileBtn');
+    if (saveBtn) {
+      saveBtn.textContent = '💾 Save Logbook File';
+    }
+    const toastEl = docClone.querySelector('#toast');
+    if (toastEl) {
+      toastEl.classList.remove('show');
+      toastEl.textContent = '';
+    }
+    docClone.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+
+    return '<!DOCTYPE html>\n' + docClone.outerHTML;
+  }
+
+  async function saveSelfContainedFile() {
+    const htmlContent = buildSelfContainedHtmlString();
+    const suggestedName = decodeURIComponent(window.location.pathname.split('/').pop() || '') || 'ACB-Logbook.html';
+    const fileName = suggestedName.toLowerCase().endsWith('.html') ? suggestedName : 'ACB-Logbook.html';
+
+    // 1. Desktop Chrome / Edge: In-place overwrite using File System Access API
+    if ('showSaveFilePicker' in window) {
+      try {
+        if (!state.fileHandle) {
+          state.fileHandle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [{
+              description: 'Self-Contained HTML Logbook',
+              accept: { 'text/html': ['.html'] }
+            }]
+          });
+        }
+        const writable = await state.fileHandle.createWritable();
+        await writable.write(htmlContent);
+        await writable.close();
+
+        // Sync embedded tag & browser cache timestamp so reloads stay aligned
+        const liveDataTag = document.getElementById('embedded-data');
+        if (liveDataTag) {
+          liveDataTag.textContent = JSON.stringify({
+            savedAt: new Date().toISOString(),
+            tabs: state.tabs,
+            positions: state.positions
+          });
+        }
+        try { localStorage.removeItem(LOCAL_STORAGE_KEY); } catch (e) {}
+
+        state.hasUnsavedFileChanges = false;
+        updateSyncPill();
+        showToast('✅ Saved directly to "' + state.fileHandle.name + '"');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return; // User cancelled the Save dialog
+        }
+        // Reset stale handle if file was moved/deleted and fall through to download fallback
+        state.fileHandle = null;
+      }
+    }
+
+    // 2. Universal Fallback (Safari, Firefox, Mobile): Download self-contained HTML copy
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    try { localStorage.removeItem(LOCAL_STORAGE_KEY); } catch (e) {}
+    state.hasUnsavedFileChanges = false;
+    updateSyncPill();
+    showToast('✅ Downloaded updated "' + fileName + '" — replace your old copy');
+  }
+
+  function exportTaxCsv() {
+    const tab = getActiveTab();
+    const computed = computeAllAcb();
+    const rows = computed[tab.id].rows;
+
+    if (rows.length === 0) {
+      showToast('No entries in ' + tab.name + ' to export.');
+      return;
+    }
+
+    const headers = [
+      'Year Tab', 'Date', 'Security', 'Transaction Type', 'Units (+/-)',
+      'Price Per Unit', 'Total Amount / Proceeds', 'Running Units',
+      'Running Total ACB', 'Running ACB Per Unit', 'Realized Gain / Loss', 'Notes'
+    ];
+
+    const csvEscape = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+
+    const lines = [
+      headers.map(csvEscape).join(','),
+      ...rows.map(r => [
+        tab.name,
+        r.date,
+        r.security,
+        r.type,
+        r.type === 'ROC' ? '0.0000' : r.unitsDelta.toFixed(4),
+        r.type === 'ROC' ? (r.rocPerShare || 0).toFixed(4) : r.price.toFixed(4),
+        r.displayTotal.toFixed(2),
+        r.runningUnits.toFixed(4),
+        r.runningTotalAcb.toFixed(2),
+        r.runningAvgAcb.toFixed(4),
+        r.type === 'Sell' ? r.realizedGainLoss.toFixed(2) : '0.00',
+        r.notes || ''
+      ].map(csvEscape).join(','))
+    ];
+
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ACB-Schedule3-${tab.name}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Exported ACB-Schedule3-${tab.name}.csv`);
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), 3600);
+  }
+
+  function getActiveTab() {
+    return state.tabs.find(t => t.id === state.activeTabId) || state.tabs[0];
+  }
+
+  function computeAllAcb() {
+    const running = {};
+    state.positions.forEach(p => {
+      running[p.symbol] = { units: 0, totalAcb: 0, totalRoc: 0 };
+    });
+
+    const computedByTab = {};
+
+    state.tabs.forEach(tab => {
+      const yearStats = {};
+      state.positions.forEach(p => {
+        yearStats[p.symbol] = { unitsNet: 0, roc: 0, realizedGainLoss: 0 };
+      });
+
+      const sorted = [...tab.entries].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+      const rows = sorted.map(tx => {
+        const sym = (tx.security || tx.etf || '').toUpperCase();
+        if (!running[sym]) running[sym] = { units: 0, totalAcb: 0, totalRoc: 0 };
+        if (!yearStats[sym]) yearStats[sym] = { unitsNet: 0, roc: 0, realizedGainLoss: 0 };
+
+        const r = running[sym];
+        let unitsDelta = 0;
+        let displayTotal = 0;
+        let realizedGainLoss = 0;
+
+        if (tx.type === 'DRIP' || tx.type === 'Manual') {
+          unitsDelta = Math.abs(Number(tx.shares) || 0);
+          const costDelta = unitsDelta * (Number(tx.price) || 0);
+          displayTotal = costDelta;
+          r.units += unitsDelta;
+          r.totalAcb += costDelta;
+          yearStats[sym].unitsNet += unitsDelta;
+        } else if (tx.type === 'ROC') {
+          const rocPerSh = Number(tx.rocPerShare) || 0;
+          const totalRoc = rocPerSh > 0 ? (rocPerSh * r.units) : (Number(tx.totalRoc) || 0);
+          displayTotal = -totalRoc;
+          r.totalAcb = Math.max(0, r.totalAcb - totalRoc);
+          r.totalRoc += totalRoc;
+          yearStats[sym].roc += totalRoc;
+        } else if (tx.type === 'Sell') {
+          const soldUnits = Math.abs(Number(tx.shares) || 0);
+          const salePrice = Number(tx.price) || 0;
+          const proceeds = soldUnits * salePrice;
+          const currentAvgAcb = r.units > 0 ? (r.totalAcb / r.units) : 0;
+          const acbOfSoldUnits = soldUnits * currentAvgAcb;
+
+          realizedGainLoss = proceeds - acbOfSoldUnits;
+          unitsDelta = -soldUnits;
+          displayTotal = proceeds;
+
+          r.units = Math.max(0, r.units - soldUnits);
+          r.totalAcb = r.units === 0 ? 0 : Math.max(0, r.totalAcb - acbOfSoldUnits);
+          yearStats[sym].unitsNet -= soldUnits;
+          yearStats[sym].realizedGainLoss += realizedGainLoss;
+        }
+
+        const avgAcb = r.units > 0 ? (r.totalAcb / r.units) : 0;
+
+        return {
+          ...tx,
+          security: sym,
+          unitsDelta,
+          displayTotal,
+          realizedGainLoss,
+          runningUnits: r.units,
+          runningTotalAcb: r.totalAcb,
+          runningAvgAcb: avgAcb
+        };
+      });
+
+      const snapshot = {};
+      Object.keys(running).forEach(sym => {
+        snapshot[sym] = {
+          ...running[sym],
+          avgAcb: running[sym].units > 0 ? running[sym].totalAcb / running[sym].units : 0
+        };
+      });
+
+      computedByTab[tab.id] = { rows, yearStats, snapshot };
+    });
+
+    return computedByTab;
+  }
+
+  function openAddPositionModal() {
+    document.getElementById('newPosSymbol').value = '';
+    document.getElementById('newPosName').value = '';
+    document.getElementById('addPositionModal').classList.add('open');
+    setTimeout(() => document.getElementById('newPosSymbol').focus(), 50);
+  }
+
+  function confirmAddPosition(e) {
+    e.preventDefault();
+    const sym = document.getElementById('newPosSymbol').value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, '');
+    const desc = document.getElementById('newPosName').value.trim() || 'Non-Registered Equity / Security';
+
+    if (!sym) return;
+    if (state.positions.some(p => p.symbol === sym)) {
+      showToast(`${sym} is already in your logbook.`);
+      closeModal('addPositionModal');
+      document.getElementById('txSecurity').value = sym;
+      return;
+    }
+
+    state.positions.push({ symbol: sym, name: desc });
+    closeModal('addPositionModal');
+    persistToBrowserCache();
+    renderAll();
+    document.getElementById('txSecurity').value = sym;
+    showToast(`Added ${sym} to positions and Equity dropdown`);
+  }
+
+  function removeUnusedPosition(sym) {
+    const hasEntries = state.tabs.some(t => t.entries.some(e => (e.security || e.etf) === sym));
+    if (hasEntries) {
+      showToast(`Cannot remove ${sym} while transactions exist for it.`);
+      return;
+    }
+    state.positions = state.positions.filter(p => p.symbol !== sym);
+    if (state.filterSecurity === sym) state.filterSecurity = 'ALL';
+    persistToBrowserCache();
+    renderAll();
+    showToast(`Removed ${sym}`);
+  }
+
+  function renderTabs() {
+    const bar = document.getElementById('tabsBar');
+    bar.innerHTML = '';
+
+    state.tabs.forEach(tab => {
+      const isActive = tab.id === state.activeTabId;
+      const btn = document.createElement('div');
+      btn.className = 'tab-item' + (isActive ? ' active' : '');
+      btn.onclick = (e) => {
+        if (e.target.classList.contains('tab-edit-icon') || e.target.getAttribute('contenteditable') === 'true') return;
+        state.activeTabId = tab.id;
+        renderAll();
+      };
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'tab-name';
+      nameSpan.textContent = tab.name;
+      nameSpan.title = 'Double-click or click pencil to rename tab';
+
+      const enableEdit = () => {
+        nameSpan.setAttribute('contenteditable', 'true');
+        nameSpan.focus();
+        document.execCommand('selectAll', false, null);
+      };
+
+      nameSpan.ondblclick = enableEdit;
+      nameSpan.onblur = () => {
+        nameSpan.removeAttribute('contenteditable');
+        const cleaned = nameSpan.textContent.trim();
+        if (cleaned && cleaned !== tab.name) {
+          tab.name = cleaned;
+          persistToBrowserCache();
+          renderAll();
+        } else {
+          nameSpan.textContent = tab.name;
+        }
+      };
+      nameSpan.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          nameSpan.blur();
+        }
+      };
+
+      const editIcon = document.createElement('span');
+      editIcon.className = 'tab-edit-icon no-print';
+      editIcon.textContent = '✎';
+      editIcon.title = 'Rename tab';
+      editIcon.onclick = (e) => {
+        e.stopPropagation();
+        enableEdit();
+      };
+
+      btn.appendChild(nameSpan);
+      btn.appendChild(editIcon);
+      bar.appendChild(btn);
+    });
+
+    const controls = document.createElement('div');
+    controls.className = 'tab-controls no-print';
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'tab-action-btn';
+    addBtn.textContent = '+';
+    addBtn.title = 'Add next year tab';
+    addBtn.onclick = addNextYearTab;
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'tab-action-btn del';
+    delBtn.textContent = '−';
+    delBtn.title = 'Delete current tab';
+    delBtn.onclick = promptDeleteCurrentTab;
+
+    controls.appendChild(addBtn);
+    controls.appendChild(delBtn);
+    bar.appendChild(controls);
+  }
+
+  function addNextYearTab() {
+    const numericYears = state.tabs
+      .map(t => parseInt(t.name, 10))
+      .filter(n => !isNaN(n));
+    const nextYear = numericYears.length > 0 ? Math.max(...numericYears) + 1 : 2027;
+    const newName = String(nextYear);
+
+    const newTab = {
+      id: 'tab-' + Date.now(),
+      name: newName,
+      entries: []
+    };
+    state.tabs.push(newTab);
+    state.activeTabId = newTab.id;
+    persistToBrowserCache();
+    renderAll();
+    showToast(`Added tab "${newName}"`);
+  }
+
+  function promptDeleteCurrentTab() {
+    if (state.tabs.length <= 1) {
+      showToast('Cannot delete the only remaining year tab.');
+      return;
+    }
+    const tab = getActiveTab();
+    document.getElementById('delTabName').textContent = tab.name;
+    document.getElementById('delTabName2').textContent = tab.name;
+    document.getElementById('delTabCount').textContent = tab.entries.length;
+    document.getElementById('deleteModal').classList.add('open');
+  }
+
+  function confirmDeleteTab() {
+    const idx = state.tabs.findIndex(t => t.id === state.activeTabId);
+    if (idx === -1) return;
+    const removedName = state.tabs[idx].name;
+    state.tabs.splice(idx, 1);
+    state.activeTabId = state.tabs[Math.max(0, idx - 1)].id;
+    persistToBrowserCache();
+    closeModal('deleteModal');
+    renderAll();
+    showToast(`Deleted tab "${removedName}"`);
+  }
+
+  function promptResetAll() {
+    document.getElementById('resetAllModal').classList.add('open');
+  }
+
+  function confirmResetAll() {
+    state.tabs = [
+      { id: 'tab-2026-' + Date.now(), name: '2026', entries: [] }
+    ];
+    state.positions = [];
+    state.activeTabId = state.tabs[0].id;
+    state.filterSecurity = 'ALL';
+    persistToBrowserCache();
+    closeModal('resetAllModal');
+    renderAll();
+    showToast('Logbook reset to clean 2026 state — click Save Logbook File to update your file');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function onTypeChange() {
+    const type = document.getElementById('txType').value;
+    const sharesField = document.getElementById('sharesField');
+    const rocField = document.getElementById('rocField');
+    const sharesInput = document.getElementById('txShares');
+    const priceInput = document.getElementById('txPrice');
+
+    if (type === 'ROC') {
+      sharesField.style.display = 'none';
+      document.getElementById('priceLabel').textContent = 'Total ROC ($ CAD) (if not per-unit)';
+      priceInput.required = false;
+      sharesInput.required = false;
+      rocField.style.display = 'flex';
+    } else if (type === 'Sell') {
+      sharesField.style.display = 'flex';
+      document.getElementById('sharesLabel').textContent = 'Quantity Sold (Units)';
+      document.getElementById('priceLabel').textContent = 'Sale Price / Unit ($ CAD)';
+      priceInput.required = true;
+      sharesInput.required = true;
+      rocField.style.display = 'none';
+    } else {
+      sharesField.style.display = 'flex';
+      document.getElementById('sharesLabel').textContent = 'Quantity Bought (Units)';
+      document.getElementById('priceLabel').textContent = 'Amount / Unit ($ CAD)';
+      priceInput.required = true;
+      sharesInput.required = true;
+      rocField.style.display = 'none';
+    }
+  }
+
+  function toggleRocInfo() {
+    document.getElementById('rocInfoBox').classList.toggle('open');
+  }
+
+  function addTransaction(e) {
+    e.preventDefault();
+    if (state.positions.length === 0) {
+      openAddPositionModal();
+      showToast('Add a position first before logging entries.');
+      return;
+    }
+
+    const tab = getActiveTab();
+    const date = document.getElementById('txDate').value;
+    const security = document.getElementById('txSecurity').value;
+    const type = document.getElementById('txType').value;
+    const notes = document.getElementById('txNotes').value.trim();
+    const sharesVal = parseFloat(document.getElementById('txShares').value) || 0;
+
+    if (type === 'Sell') {
+      const computed = computeAllAcb();
+      const heldUnits = (computed[tab.id].snapshot[security] || { units: 0 }).units;
+      if (sharesVal > heldUnits + 0.00001) {
+        showToast(`Cannot sell ${sharesVal} units — only ${fmtNum(heldUnits, 4)} ${security} units held.`);
+        return;
+      }
+    }
+
+    const entry = {
+      id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      createdAt: Date.now(),
+      date,
+      security,
+      type,
+      shares: type === 'ROC' ? 0 : sharesVal,
+      price: type === 'ROC' ? 0 : (parseFloat(document.getElementById('txPrice').value) || 0),
+      rocPerShare: type === 'ROC' ? (parseFloat(document.getElementById('txRocPerShare').value) || 0) : 0,
+      totalRoc: type === 'ROC' ? (parseFloat(document.getElementById('txPrice').value) || 0) : 0,
+      notes
+    };
+
+    tab.entries.push(entry);
+    persistToBrowserCache();
+
+    document.getElementById('txShares').value = '';
+    document.getElementById('txPrice').value = '';
+    document.getElementById('txRocPerShare').value = '';
+    document.getElementById('txNotes').value = '';
+
+    renderAll();
+    showToast(`Added ${security} ${type} entry to ${tab.name}`);
+  }
+
+  function onEditTypeChange() {
+    const type = document.getElementById('editTxType').value;
+    const sharesField = document.getElementById('editSharesField');
+    const rocField = document.getElementById('editRocField');
+    const sharesInput = document.getElementById('editTxShares');
+    const priceInput = document.getElementById('editTxPrice');
+
+    if (type === 'ROC') {
+      sharesField.style.display = 'none';
+      document.getElementById('editPriceLabel').textContent = 'Total ROC ($ CAD) (if not per-unit)';
+      priceInput.required = false;
+      sharesInput.required = false;
+      rocField.style.display = 'flex';
+    } else if (type === 'Sell') {
+      sharesField.style.display = 'flex';
+      document.getElementById('editSharesLabel').textContent = 'Quantity Sold (Units)';
+      document.getElementById('editPriceLabel').textContent = 'Sale Price / Unit ($ CAD)';
+      priceInput.required = true;
+      sharesInput.required = true;
+      rocField.style.display = 'none';
+    } else {
+      sharesField.style.display = 'flex';
+      document.getElementById('editSharesLabel').textContent = 'Quantity Bought (Units)';
+      document.getElementById('editPriceLabel').textContent = 'Amount / Unit ($ CAD)';
+      priceInput.required = true;
+      sharesInput.required = true;
+      rocField.style.display = 'none';
+    }
+  }
+
+  function openEditModal(txId) {
+    const tab = getActiveTab();
+    const entry = tab.entries.find(x => x.id === txId);
+    if (!entry) return;
+
+    const secSelect = document.getElementById('editTxSecurity');
+    secSelect.innerHTML = state.positions
+      .map(p => `<option value="${p.symbol}">${p.symbol}</option>`)
+      .join('');
+
+    document.getElementById('editTxId').value = entry.id;
+    document.getElementById('editTxDate').value = entry.date;
+    secSelect.value = (entry.security || entry.etf || '').toUpperCase();
+    document.getElementById('editTxType').value = entry.type;
+    onEditTypeChange();
+
+    if (entry.type === 'ROC') {
+      document.getElementById('editTxShares').value = '';
+      document.getElementById('editTxRocPerShare').value = entry.rocPerShare || '';
+      document.getElementById('editTxPrice').value = entry.totalRoc || '';
+    } else {
+      document.getElementById('editTxShares').value = entry.shares || '';
+      document.getElementById('editTxPrice').value = entry.price || '';
+      document.getElementById('editTxRocPerShare').value = '';
+    }
+    document.getElementById('editTxNotes').value = entry.notes || '';
+
+    document.getElementById('editTxModal').classList.add('open');
+  }
+
+  function confirmEditTransaction(e) {
+    e.preventDefault();
+    const tab = getActiveTab();
+    const txId = document.getElementById('editTxId').value;
+    const entry = tab.entries.find(x => x.id === txId);
+    if (!entry) return;
+
+    const newDate = document.getElementById('editTxDate').value;
+    const newSec = document.getElementById('editTxSecurity').value;
+    const newType = document.getElementById('editTxType').value;
+    const newShares = parseFloat(document.getElementById('editTxShares').value) || 0;
+    const newPrice = parseFloat(document.getElementById('editTxPrice').value) || 0;
+    const newRocPerShare = parseFloat(document.getElementById('editTxRocPerShare').value) || 0;
+    const newNotes = document.getElementById('editTxNotes').value.trim();
+
+    // Backup old values in case validation fails
+    const backup = { ...entry };
+
+    entry.date = newDate;
+    entry.security = newSec;
+    entry.type = newType;
+    entry.shares = newType === 'ROC' ? 0 : newShares;
+    entry.price = newType === 'ROC' ? 0 : newPrice;
+    entry.rocPerShare = newType === 'ROC' ? newRocPerShare : 0;
+    entry.totalRoc = newType === 'ROC' ? newPrice : 0;
+    entry.notes = newNotes;
+
+    // Validate chronological units across all tabs so no Sell exceeds held units
+    const computed = computeAllAcb();
+    for (const t of state.tabs) {
+      let runningSecUnits = 0;
+      // Get starting units before this tab
+      const tabIdx = state.tabs.findIndex(x => x.id === t.id);
+      if (tabIdx > 0) {
+        const prevTab = state.tabs[tabIdx - 1];
+        runningSecUnits = (computed[prevTab.id].snapshot[newSec] || { units: 0 }).units;
+      }
+      for (const r of computed[t.id].rows) {
+        if (r.security === newSec) {
+          if (r.type === 'Sell' && Math.abs(r.unitsDelta) > runningSecUnits + 0.00001) {
+            Object.assign(entry, backup);
+            showToast(`Invalid edit: ${newSec} Sell on ${r.date} exceeds held units (${fmtNum(runningSecUnits, 4)}).`);
+            return;
+          }
+          runningSecUnits = r.runningUnits;
+        }
+      }
+    }
+
+    persistToBrowserCache();
+    closeModal('editTxModal');
+    renderAll();
+    showToast(`Updated ${newSec} ${newType} entry`);
+  }
+
+  function deleteEntry(txId) {
+    const tab = getActiveTab();
+    tab.entries = tab.entries.filter(x => x.id !== txId);
+    persistToBrowserCache();
+    renderAll();
+    showToast('Entry removed');
+  }
+
+  function setFilter(sym) {
+    state.filterSecurity = sym;
+    renderAll();
+  }
+
+  function fmtNum(val, dec = 4) {
+    return Number(val || 0).toLocaleString('en-CA', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function fmtMoney(val, dec = 2, showPlus = false) {
+    const num = Number(val || 0);
+    const sign = num < 0 ? '-' : (showPlus && num > 0 ? '+' : '');
+    return sign + '$' + Math.abs(num).toLocaleString('en-CA', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+
+  function renderAll() {
+    updateSyncPill();
+    renderTabs();
+    const tab = getActiveTab();
+    document.querySelectorAll('.active-year-label').forEach(el => el.textContent = tab.name);
+
+    const dateInput = document.getElementById('txDate');
+    if (/^\d{4}$/.test(tab.name)) {
+      if (!dateInput.value || !dateInput.value.startsWith(tab.name)) {
+        dateInput.value = `${tab.name}-01-15`;
+      }
+    }
+
+    const hasPositions = state.positions.length > 0;
+    const secSelect = document.getElementById('txSecurity');
+    const addEntryBtn = document.getElementById('addEntryBtn');
+    const noPosNotice = document.getElementById('noPositionsNotice');
+
+    if (hasPositions) {
+      noPosNotice.style.display = 'none';
+      secSelect.disabled = false;
+      addEntryBtn.disabled = false;
+      const prevSelected = secSelect.value;
+      secSelect.innerHTML = state.positions
+        .map(p => `<option value="${p.symbol}">${p.symbol}</option>`)
+        .join('');
+      if (state.positions.some(p => p.symbol === prevSelected)) {
+        secSelect.value = prevSelected;
+      }
+    } else {
+      noPosNotice.style.display = 'flex';
+      secSelect.innerHTML = '<option value="">— Add a position first —</option>';
+      secSelect.disabled = true;
+      addEntryBtn.disabled = true;
+    }
+
+    const filterBar = document.getElementById('filterPills');
+    filterBar.innerHTML = hasPositions
+      ? [
+          `<button class="filter-btn ${state.filterSecurity === 'ALL' ? 'active' : ''}" onclick="setFilter('ALL')">All Securities</button>`,
+          ...state.positions.map(p =>
+            `<button class="filter-btn ${state.filterSecurity === p.symbol ? 'active' : ''}" onclick="setFilter('${p.symbol}')">${p.symbol} Only</button>`
+          )
+        ].join('')
+      : '';
+
+    const computed = computeAllAcb();
+    const tabData = computed[tab.id];
+
+    const grid = document.getElementById('summaryGrid');
+    const cardsHtml = state.positions.map(pos => {
+      const sym = pos.symbol;
+      const snap = tabData.snapshot[sym] || { units: 0, totalAcb: 0, avgAcb: 0 };
+      const yStat = tabData.yearStats[sym] || { unitsNet: 0, roc: 0, realizedGainLoss: 0 };
+      const netPrefix = yStat.unitsNet >= 0 ? '+' : '';
+      const gainClass = yStat.realizedGainLoss > 0 ? 'gain-pos' : (yStat.realizedGainLoss < 0 ? 'gain-neg' : '');
+      const hasAnyEntries = state.tabs.some(t => t.entries.some(e => (e.security || e.etf) === sym));
+
+      return `
+        <div class="card">
+          <div class="pos-card-header">
+            <span class="ticker-pill" style="${getBadgeStyle(sym)}">${sym}</span>
+            <span class="pos-subtitle" title="${escapeHtml(pos.name)}">${escapeHtml(pos.name)}</span>
+            ${!hasAnyEntries
+              ? `<button type="button" class="pos-remove-btn no-print" onclick="removeUnusedPosition('${sym}')" title="Remove unused position">✕</button>`
+              : ''}
+          </div>
+          <div class="metrics-row">
+            <div class="metric-box">
+              <div class="metric-label">Total Units</div>
+              <div class="metric-value">${fmtNum(snap.units, 4)}</div>
+              <div class="metric-sub">${netPrefix}${fmtNum(yStat.unitsNet, 4)} in ${tab.name}</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Total ACB</div>
+              <div class="metric-value">${fmtMoney(snap.totalAcb, 2)}</div>
+              <div class="metric-sub">${tab.name} ROC: -${fmtMoney(yStat.roc, 2)}</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">ACB / Unit</div>
+              <div class="metric-value">${fmtMoney(snap.avgAcb, 4)}</div>
+              <div class="metric-sub">Weighted Avg</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">${tab.name} Gain/Loss</div>
+              <div class="metric-value ${gainClass}">${fmtMoney(yStat.realizedGainLoss, 2, true)}</div>
+              <div class="metric-sub">50% Incl: ${fmtMoney(yStat.realizedGainLoss * 0.5, 2, true)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const addCardHtml = `
+      <div class="add-position-card no-print" onclick="openAddPositionModal()" title="Add a non-registered stock, ETF, or security">
+        <div class="add-plus-circle">+</div>
+        <div style="font-weight:700; font-size:0.92rem;">Add New Position</div>
+        <div style="font-size:0.76rem; margin-top:2px;">Track a stock, ETF, or security</div>
+      </div>
+    `;
+
+    grid.innerHTML = cardsHtml + addCardHtml;
+
+    const tbody = document.getElementById('ledgerBody');
+    const visibleRows = tabData.rows.filter(r => state.filterSecurity === 'ALL' || r.security === state.filterSecurity);
+
+    if (visibleRows.length === 0) {
+      const msg = hasPositions
+        ? `No entries recorded for <strong>${tab.name}</strong> yet. Use the form above to log your DRIP, manual purchase, ROC, or sale.`
+        : `No positions added yet. Click <strong>+ Add New Position</strong> above to add your first non-registered equity or security.`;
+      tbody.innerHTML = `<tr><td colspan="12" class="empty-state">${msg}</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = visibleRows.map(r => {
+      const badgeClass = r.type === 'DRIP' ? 'type-drip' : (r.type === 'ROC' ? 'type-roc' : (r.type === 'Sell' ? 'type-sell' : 'type-manual'));
+      const priceDisplay = r.type === 'ROC'
+        ? (r.rocPerShare > 0 ? `${fmtMoney(r.rocPerShare, 4)}/unit` : 'Total ROC')
+        : fmtMoney(r.price, 4);
+      const unitsStr = r.type === 'ROC'
+        ? '0.0000'
+        : (r.unitsDelta >= 0 ? '+' + fmtNum(r.unitsDelta, 4) : fmtNum(r.unitsDelta, 4));
+      const gainCell = r.type === 'Sell'
+        ? `<strong class="${r.realizedGainLoss >= 0 ? 'gain-pos' : 'gain-neg'}">${fmtMoney(r.realizedGainLoss, 2, true)}</strong>`
+        : '—';
+
+      return `
+        <tr>
+          <td>${r.date}</td>
+          <td><span class="ticker-pill" style="font-size:0.75rem; padding:2px 7px; ${getBadgeStyle(r.security)}">${r.security}</span></td>
+          <td><span class="type-badge ${badgeClass}">${r.type}</span></td>
+          <td class="num">${unitsStr}</td>
+          <td class="num">${priceDisplay}</td>
+          <td class="num">${fmtMoney(r.displayTotal, 2)}</td>
+          <td class="num">${fmtNum(r.runningUnits, 4)}</td>
+          <td class="num">${fmtMoney(r.runningTotalAcb, 2)}</td>
+          <td class="num"><strong>${fmtMoney(r.runningAvgAcb, 4)}</strong></td>
+          <td class="num">${gainCell}</td>
+          <td>${escapeHtml(r.notes || '—')}</td>
+          <td class="no-print" style="white-space:nowrap;">
+            <button class="btn-secondary btn-sm" onclick="openEditModal('${r.id}')" title="Edit entry" style="margin-right:4px;">✎</button>
+            <button class="btn-danger btn-sm" onclick="deleteEntry('${r.id}')" title="Delete entry">✕</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  window.addEventListener('beforeunload', (e) => {
+    if (state.hasUnsavedFileChanges) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  renderAll();
+</script>
+</body>
+</html>
