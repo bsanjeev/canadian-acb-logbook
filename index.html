@@ -156,10 +156,10 @@
   }
 
   .summary-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-    gap: 16px;
-    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
     align-items: stretch;
   }
   .card {
@@ -168,41 +168,72 @@
     border-radius: var(--radius);
     padding: 18px 20px;
     box-shadow: var(--shadow);
+    min-width: 0;
   }
-  .pos-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 8px; }
+  .pos-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 14px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 132px;
+    transition: all 0.15s ease;
+    position: relative;
+  }
+  .pos-chip:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    transform: translateY(-1px);
+  }
+  .pos-chip-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
   .ticker-pill {
     font-weight: 700;
-    font-size: 0.92rem;
-    padding: 4px 10px;
-    border-radius: 6px;
+    font-size: 0.85rem;
+    padding: 2px 8px;
+    border-radius: 5px;
     display: inline-block;
   }
-  .pos-subtitle { font-size: 0.78rem; color: var(--text-muted); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pos-remove-btn {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
+  .pos-chip-acb {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.78rem;
-    padding: 2px 6px;
-    border-radius: 4px;
-    cursor: pointer;
+    color: var(--text-muted);
+    white-space: nowrap;
   }
-  .pos-remove-btn:hover { background: var(--danger-bg); color: var(--danger); }
+  .pos-chip-acb strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .pos-chip-hint {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    opacity: 0.75;
+  }
 
   .add-position-card {
     background: var(--surface-subtle);
-    border: 2px dashed var(--border-strong);
-    border-radius: var(--radius);
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 9px;
+    padding: 9px 16px;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    text-align: center;
+    gap: 8px;
     cursor: pointer;
-    min-height: 148px;
+    min-height: 54px;
     transition: all 0.15s ease;
     color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.84rem;
   }
   .add-position-card:hover {
     border-color: var(--primary);
@@ -210,17 +241,16 @@
     color: var(--primary);
   }
   .add-plus-circle {
-    width: 40px;
-    height: 40px;
+    width: 24px;
+    height: 24px;
     border-radius: 999px;
     background: var(--surface);
     border: 1px solid var(--border-strong);
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.4rem;
+    font-size: 1rem;
     font-weight: 700;
-    margin-bottom: 8px;
     box-shadow: var(--shadow);
   }
   .add-position-card:hover .add-plus-circle {
@@ -229,12 +259,28 @@
     color: #fff;
   }
 
-  .metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  @media (max-width: 640px) { .metrics-row { grid-template-columns: repeat(2, 1fr); } }
-  .metric-box { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 8px; padding: 10px 10px; }
-  .metric-label { font-size: 0.69rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
-  .metric-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.98rem; font-weight: 600; color: var(--text); }
-  .metric-sub { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .metric-box {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 12px;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .metric-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+  .metric-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .metric-sub { font-size: 0.73rem; color: var(--text-muted); margin-top: 3px; line-height: 1.35; }
   .gain-pos { color: var(--success) !important; }
   .gain-neg { color: var(--danger) !important; }
 
@@ -289,19 +335,29 @@
   .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
   .filter-btn { padding: 4px 10px; font-size: 0.78rem; border-radius: 6px; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text-muted); }
   .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; table-layout: auto; }
   th {
-    background: var(--surface-subtle); color: var(--text-muted); font-weight: 600; font-size: 0.72rem;
-    text-transform: uppercase; text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    background: var(--surface-subtle); color: var(--text-muted); font-weight: 600; font-size: 0.71rem;
+    text-transform: uppercase; text-align: left; padding: 10px 9px; border-bottom: 1px solid var(--border);
+    white-space: normal; line-height: 1.3;
   }
   th.num, td.num { text-align: right; }
-  td { padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-  td.num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.81rem; }
+  td {
+    padding: 9px 9px; border-bottom: 1px solid var(--border);
+    white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top;
+  }
+  td.num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.80rem;
+    white-space: nowrap;
+  }
+  td.col-date, td.col-sec, td.col-type { white-space: nowrap; }
+  td.col-notes { min-width: 120px; max-width: 240px; }
   .type-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
   .type-drip { background: #e0e7ff; color: #3730a3; }
   .type-manual { background: #f1f5f9; color: #334155; }
   .type-roc { background: #fef3c7; color: #92400e; }
+  .type-phantom { background: #dcfce7; color: #166534; }
   .type-sell { background: #fee2e2; color: #991b1b; }
   .empty-state { padding: 36px 20px; text-align: center; color: var(--text-muted); font-size: 0.88rem; }
 
@@ -337,14 +393,20 @@
     header { margin-bottom: 10px; }
     .brand h1 { font-size: 1.15rem; }
     .brand p { font-size: 0.75rem; }
-    .summary-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .summary-grid { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; margin-bottom: 12px !important; }
+    .pos-chip { box-shadow: none !important; border: 1px solid #cbd5e1 !important; padding: 6px 10px !important; min-width: 115px !important; }
+    .pos-chip-hint { display: none !important; }
     .card { box-shadow: none; border: 1px solid #cbd5e1; padding: 10px 12px; }
     .table-card { overflow: visible !important; break-inside: auto; }
     .table-top { padding: 8px 12px; }
     .table-wrap { overflow: visible !important; width: 100% !important; }
     table { width: 100% !important; table-layout: auto; font-size: 0.68rem !important; }
-    th, td { padding: 5px 5px !important; white-space: normal !important; word-break: break-word; }
+    th, td { padding: 5px 5px !important; white-space: normal !important; overflow-wrap: break-word; word-break: normal; }
     th.num, td.num { white-space: nowrap !important; font-size: 0.67rem !important; }
+    th.col-sec, td.col-sec { min-width: 68px !important; white-space: nowrap !important; }
+    td.col-sec .ticker-pill { white-space: nowrap !important; display: inline-block; }
+    td.col-date, td.col-type { white-space: nowrap !important; }
+    td.col-notes { word-break: break-word !important; }
     tr { break-inside: avoid; }
     footer.disclaimer { margin-top: 12px; font-size: 0.68rem; }
   }
@@ -360,7 +422,7 @@
         <span class="badge-can">CRA Average Cost Method</span>
         <span class="sync-pill" id="syncStatus">✅ Saved in File</span>
       </h1>
-      <p>100% offline, self-contained logbook for DRIP reinvestments, manual purchases, Return of Capital (ROC), and capital gains.</p>
+      <p>100% offline, self-contained logbook for DRIP reinvestments, manual purchases, Return of Capital (ROC), phantom distributions, commissions, and capital gains.</p>
     </div>
     <div class="toolbar no-print">
       <button class="btn-primary" id="saveFileBtn" onclick="saveSelfContainedFile()" title="Save all entries directly into this HTML file">
@@ -421,6 +483,7 @@
               <option value="DRIP">DRIP (Reinvestment)</option>
               <option value="Manual">Manual Purchase</option>
               <option value="ROC">Return of Capital (ROC)</option>
+              <option value="Phantom">Phantom Distribution (Non-Cash)</option>
               <option value="Sell">Sell / Disposition</option>
             </select>
           </div>
@@ -432,13 +495,17 @@
             <label for="txPrice" id="priceLabel">Amount / Unit ($ CAD)</label>
             <input type="number" id="txPrice" class="mono-input" step="0.0001" min="0" placeholder="0.0000" required />
           </div>
-          <div class="field" id="rocField" style="display:none;">
-            <label for="txRocPerShare">ROC / Unit ($ CAD) <small>(or leave 0 if using Total)</small></label>
-            <input type="number" id="txRocPerShare" class="mono-input" step="0.0001" min="0" placeholder="0.0000" />
+          <div class="field" id="perUnitAdjField" style="display:none;">
+            <label for="txPerUnitAdj" id="perUnitAdjLabel">ROC / Unit ($ CAD) <small>(or leave 0 if using Total)</small></label>
+            <input type="number" id="txPerUnitAdj" class="mono-input" step="0.0001" min="0" placeholder="0.0000" />
+          </div>
+          <div class="field" id="commField">
+            <label for="txCommission">Commission ($ CAD)</label>
+            <input type="number" id="txCommission" class="mono-input" step="0.01" min="0" value="0.00" placeholder="0.00" />
           </div>
           <div class="field">
             <label for="txNotes">Notes (Optional)</label>
-            <input type="text" id="txNotes" placeholder="e.g., Monthly DRIP / T3 Box 42" />
+            <input type="text" id="txNotes" placeholder="e.g., Monthly DRIP / T3 Box 42 / Phantom" />
           </div>
           <div class="field">
             <button type="submit" id="addEntryBtn" class="btn-primary" style="width:100%; justify-content:center; height:38px;">
@@ -451,9 +518,10 @@
       <div class="roc-info-box" id="rocInfoBox">
         <strong>Canadian Non-Registered ACB &amp; Capital Gains Rules (Schedule 3):</strong>
         <ul style="margin:6px 0 0 18px; padding:0;">
-          <li><strong>Manual Purchases &amp; DRIP Reinvestments:</strong> Both add <code>Quantity × Price per Unit</code> to your Total ACB and recalculate your weighted-average ACB/unit.</li>
+          <li><strong>Manual Purchases &amp; DRIP Reinvestments:</strong> Add <code>(Quantity × Price per Unit) + Commission</code> to your Total ACB and recalculate your weighted-average ACB/unit.</li>
           <li><strong>Return of Capital (ROC — T3 Slip Box 42):</strong> Reduces your Total ACB without changing your unit count.</li>
-          <li><strong>Sell / Disposition:</strong> Subtracts <code>Units Sold × Current ACB/Unit</code> from your Total ACB (keeping your per-unit ACB unchanged for remaining units) and calculates <strong>Realized Capital Gain/Loss</strong> = <code>Proceeds − ACB of Units Sold</code>. (Watch CRA's 30-day superficial loss rule if a purchase or DRIP occurs within 30 days of a sale at a loss.)</li>
+          <li><strong>Phantom Distribution (Reinvested Non-Cash Distribution):</strong> ETFs often reinvest capital gains internally without issuing new units. Because you pay tax on the T3 slip amount, it <strong>increases your Total ACB</strong> (<code>Per-Unit Factor × Held Units</code> or Total Amount) with <code>0</code> change in unit count, preventing double taxation.</li>
+          <li><strong>Sell / Disposition &amp; Commissions:</strong> Subtracts <code>Units Sold × Current ACB/Unit</code> from your Total ACB (keeping per-unit ACB unchanged for remaining units) and calculates <strong>Realized Capital Gain/Loss</strong> = <code>Gross Proceeds − ACB of Units Sold − Sell Commission</code>. (Watch CRA's 30-day superficial loss rule if a purchase or DRIP occurs within 30 days of a sale at a loss.)</li>
           <li><strong>Pool Identical Securities:</strong> If you hold the same ticker across multiple non-registered brokerage accounts, CRA requires pooling them together in one ACB logbook. Exclude TFSA/RRSP/FHSA accounts.</li>
         </ul>
       </div>
@@ -469,17 +537,18 @@
         <table>
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Security</th>
-              <th>Type</th>
+              <th class="col-date">Date</th>
+              <th class="col-sec">Security</th>
+              <th class="col-type">Type</th>
               <th class="num">Units (+/-)</th>
               <th class="num">Price / Unit</th>
-              <th class="num">Total / Proceeds</th>
+              <th class="num">Comm.</th>
+              <th class="num">Net / Adj. Total</th>
               <th class="num">Running Units</th>
               <th class="num">Running Total ACB</th>
               <th class="num">Running ACB / Unit</th>
               <th class="num">Realized Gain/Loss</th>
-              <th>Notes</th>
+              <th class="col-notes">Notes</th>
               <th class="no-print">Action</th>
             </tr>
           </thead>
@@ -492,6 +561,28 @@
   <footer class="disclaimer">
     For personal record-keeping and informational purposes only. Verify annual T3/T5 slips and Schedule 3 figures before filing with the CRA.
   </footer>
+</div>
+
+<!-- Position Details Pop-up Modal -->
+<div class="modal-backdrop" id="posDetailsModal" onclick="if(event.target===this) closeModal('posDetailsModal')">
+  <div class="modal" style="max-width: 500px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px;">
+      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+        <span class="ticker-pill" id="detailPosTicker" style="font-size:1rem; padding:4px 11px;"></span>
+        <h3 id="detailPosName" style="margin:0; font-size:1.05rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></h3>
+      </div>
+      <button type="button" class="btn-secondary btn-sm" onclick="closeModal('posDetailsModal')" title="Close">✕</button>
+    </div>
+    <p id="detailPosSubtitle" style="margin:0 0 14px; font-size:0.82rem; color:var(--text-muted);"></p>
+    <div class="metrics-row" id="detailPosMetrics"></div>
+    <div class="modal-actions" style="justify-content: space-between; align-items: center;">
+      <div id="detailPosRemoveWrap"></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-secondary" id="detailFilterBtn">Filter Ledger</button>
+        <button type="button" class="btn-primary" onclick="closeModal('posDetailsModal')">Done</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Edit Transaction Modal -->
@@ -511,14 +602,21 @@
           <select id="editTxSecurity" required></select>
         </div>
       </div>
-      <div class="field" style="margin-bottom:12px;">
-        <label for="editTxType">Entry Type</label>
-        <select id="editTxType" onchange="onEditTypeChange()" required>
-          <option value="DRIP">DRIP (Reinvestment)</option>
-          <option value="Manual">Manual Purchase</option>
-          <option value="ROC">Return of Capital (ROC)</option>
-          <option value="Sell">Sell / Disposition</option>
-        </select>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
+        <div class="field">
+          <label for="editTxType">Entry Type</label>
+          <select id="editTxType" onchange="onEditTypeChange()" required>
+            <option value="DRIP">DRIP (Reinvestment)</option>
+            <option value="Manual">Manual Purchase</option>
+            <option value="ROC">Return of Capital (ROC)</option>
+            <option value="Phantom">Phantom Distribution (Non-Cash)</option>
+            <option value="Sell">Sell / Disposition</option>
+          </select>
+        </div>
+        <div class="field" id="editCommField">
+          <label for="editTxCommission">Commission ($ CAD)</label>
+          <input type="number" id="editTxCommission" class="mono-input" step="0.01" min="0" placeholder="0.00" />
+        </div>
       </div>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
         <div class="field" id="editSharesField">
@@ -530,13 +628,13 @@
           <input type="number" id="editTxPrice" class="mono-input" step="0.0001" min="0" required />
         </div>
       </div>
-      <div class="field" id="editRocField" style="display:none; margin-bottom:12px;">
-        <label for="editTxRocPerShare">ROC / Unit ($ CAD) <small>(or leave 0 if using Total)</small></label>
-        <input type="number" id="editTxRocPerShare" class="mono-input" step="0.0001" min="0" />
+      <div class="field" id="editPerUnitAdjField" style="display:none; margin-bottom:12px;">
+        <label for="editTxPerUnitAdj" id="editPerUnitAdjLabel">ROC / Unit ($ CAD) <small>(or leave 0 if using Total)</small></label>
+        <input type="number" id="editTxPerUnitAdj" class="mono-input" step="0.0001" min="0" />
       </div>
       <div class="field">
         <label for="editTxNotes">Notes (Optional)</label>
-        <input type="text" id="editTxNotes" placeholder="e.g., Monthly DRIP / T3 Box 42" />
+        <input type="text" id="editTxNotes" placeholder="e.g., Monthly DRIP / T3 Box 42 / Phantom" />
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" onclick="closeModal('editTxModal')">Cancel</button>
@@ -802,7 +900,7 @@
 
     const headers = [
       'Year Tab', 'Date', 'Security', 'Transaction Type', 'Units (+/-)',
-      'Price Per Unit', 'Total Amount / Proceeds', 'Running Units',
+      'Price / Factor Per Unit', 'Commission', 'Net / Adj. Total', 'Running Units',
       'Running Total ACB', 'Running ACB Per Unit', 'Realized Gain / Loss', 'Notes'
     ];
 
@@ -810,20 +908,25 @@
 
     const lines = [
       headers.map(csvEscape).join(','),
-      ...rows.map(r => [
-        tab.name,
-        r.date,
-        r.security,
-        r.type,
-        r.type === 'ROC' ? '0.0000' : r.unitsDelta.toFixed(4),
-        r.type === 'ROC' ? (r.rocPerShare || 0).toFixed(4) : r.price.toFixed(4),
-        r.displayTotal.toFixed(2),
-        r.runningUnits.toFixed(4),
-        r.runningTotalAcb.toFixed(2),
-        r.runningAvgAcb.toFixed(4),
-        r.type === 'Sell' ? r.realizedGainLoss.toFixed(2) : '0.00',
-        r.notes || ''
-      ].map(csvEscape).join(','))
+      ...rows.map(r => {
+        const isAdj = r.type === 'ROC' || r.type === 'Phantom';
+        const perUnitVal = isAdj ? (r.perUnitAdj || r.rocPerShare || 0) : r.price;
+        return [
+          tab.name,
+          r.date,
+          r.security,
+          r.type,
+          isAdj ? '0.0000' : r.unitsDelta.toFixed(4),
+          perUnitVal.toFixed(4),
+          (r.commission || 0).toFixed(2),
+          r.displayTotal.toFixed(2),
+          r.runningUnits.toFixed(4),
+          r.runningTotalAcb.toFixed(2),
+          r.runningAvgAcb.toFixed(4),
+          r.type === 'Sell' ? r.realizedGainLoss.toFixed(2) : '0.00',
+          r.notes || ''
+        ].map(csvEscape).join(',');
+      })
     ];
 
     const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
@@ -853,7 +956,7 @@
   function computeAllAcb() {
     const running = {};
     state.positions.forEach(p => {
-      running[p.symbol] = { units: 0, totalAcb: 0, totalRoc: 0 };
+      running[p.symbol] = { units: 0, totalAcb: 0, totalRoc: 0, totalPhantom: 0 };
     });
 
     const computedByTab = {};
@@ -861,44 +964,54 @@
     state.tabs.forEach(tab => {
       const yearStats = {};
       state.positions.forEach(p => {
-        yearStats[p.symbol] = { unitsNet: 0, roc: 0, realizedGainLoss: 0 };
+        yearStats[p.symbol] = { unitsNet: 0, roc: 0, phantom: 0, realizedGainLoss: 0 };
       });
 
       const sorted = [...tab.entries].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
       const rows = sorted.map(tx => {
         const sym = (tx.security || tx.etf || '').toUpperCase();
-        if (!running[sym]) running[sym] = { units: 0, totalAcb: 0, totalRoc: 0 };
-        if (!yearStats[sym]) yearStats[sym] = { unitsNet: 0, roc: 0, realizedGainLoss: 0 };
+        if (!running[sym]) running[sym] = { units: 0, totalAcb: 0, totalRoc: 0, totalPhantom: 0 };
+        if (!yearStats[sym]) yearStats[sym] = { unitsNet: 0, roc: 0, phantom: 0, realizedGainLoss: 0 };
 
         const r = running[sym];
+        const comm = Math.abs(Number(tx.commission) || 0);
         let unitsDelta = 0;
         let displayTotal = 0;
         let realizedGainLoss = 0;
 
         if (tx.type === 'DRIP' || tx.type === 'Manual') {
           unitsDelta = Math.abs(Number(tx.shares) || 0);
-          const costDelta = unitsDelta * (Number(tx.price) || 0);
-          displayTotal = costDelta;
+          const grossCost = unitsDelta * (Number(tx.price) || 0);
+          const totalCost = grossCost + comm;
+          displayTotal = totalCost;
           r.units += unitsDelta;
-          r.totalAcb += costDelta;
+          r.totalAcb += totalCost;
           yearStats[sym].unitsNet += unitsDelta;
         } else if (tx.type === 'ROC') {
-          const rocPerSh = Number(tx.rocPerShare) || 0;
-          const totalRoc = rocPerSh > 0 ? (rocPerSh * r.units) : (Number(tx.totalRoc) || 0);
+          const perSh = Number(tx.perUnitAdj ?? tx.rocPerShare) || 0;
+          const totalRoc = perSh > 0 ? (perSh * r.units) : (Number(tx.totalAdj ?? tx.totalRoc) || 0);
           displayTotal = -totalRoc;
           r.totalAcb = Math.max(0, r.totalAcb - totalRoc);
           r.totalRoc += totalRoc;
           yearStats[sym].roc += totalRoc;
+        } else if (tx.type === 'Phantom') {
+          const perSh = Number(tx.perUnitAdj) || 0;
+          const totalPhantom = perSh > 0 ? (perSh * r.units) : (Number(tx.totalAdj) || 0);
+          displayTotal = totalPhantom;
+          r.totalAcb += totalPhantom;
+          r.totalPhantom += totalPhantom;
+          yearStats[sym].phantom += totalPhantom;
         } else if (tx.type === 'Sell') {
           const soldUnits = Math.abs(Number(tx.shares) || 0);
           const salePrice = Number(tx.price) || 0;
-          const proceeds = soldUnits * salePrice;
+          const grossProceeds = soldUnits * salePrice;
+          const netProceeds = grossProceeds - comm;
           const currentAvgAcb = r.units > 0 ? (r.totalAcb / r.units) : 0;
           const acbOfSoldUnits = soldUnits * currentAvgAcb;
 
-          realizedGainLoss = proceeds - acbOfSoldUnits;
+          realizedGainLoss = netProceeds - acbOfSoldUnits;
           unitsDelta = -soldUnits;
-          displayTotal = proceeds;
+          displayTotal = netProceeds;
 
           r.units = Math.max(0, r.units - soldUnits);
           r.totalAcb = r.units === 0 ? 0 : Math.max(0, r.totalAcb - acbOfSoldUnits);
@@ -911,6 +1024,7 @@
         return {
           ...tx,
           security: sym,
+          commission: comm,
           unitsDelta,
           displayTotal,
           realizedGainLoss,
@@ -970,9 +1084,68 @@
     }
     state.positions = state.positions.filter(p => p.symbol !== sym);
     if (state.filterSecurity === sym) state.filterSecurity = 'ALL';
+    closeModal('posDetailsModal');
     persistToBrowserCache();
     renderAll();
     showToast(`Removed ${sym}`);
+  }
+
+  function openPositionDetailsModal(sym) {
+    const pos = state.positions.find(p => p.symbol === sym);
+    if (!pos) return;
+
+    const tab = getActiveTab();
+    const computed = computeAllAcb();
+    const tabData = computed[tab.id];
+    const snap = tabData.snapshot[sym] || { units: 0, totalAcb: 0, avgAcb: 0 };
+    const yStat = tabData.yearStats[sym] || { unitsNet: 0, roc: 0, phantom: 0, realizedGainLoss: 0 };
+    const netPrefix = yStat.unitsNet >= 0 ? '+' : '';
+    const gainClass = yStat.realizedGainLoss > 0 ? 'gain-pos' : (yStat.realizedGainLoss < 0 ? 'gain-neg' : '');
+    const hasAnyEntries = state.tabs.some(t => t.entries.some(e => (e.security || e.etf) === sym));
+
+    const tickerEl = document.getElementById('detailPosTicker');
+    tickerEl.textContent = sym;
+    tickerEl.setAttribute('style', `font-size:1rem; padding:4px 11px; ${getBadgeStyle(sym)}`);
+
+    document.getElementById('detailPosName').textContent = pos.name;
+    document.getElementById('detailPosSubtitle').textContent = `Cumulative balances through ${tab.name}`;
+
+    document.getElementById('detailPosMetrics').innerHTML = `
+      <div class="metric-box">
+        <div class="metric-label">Total Units</div>
+        <div class="metric-value">${fmtNum(snap.units, 4)}</div>
+        <div class="metric-sub">${netPrefix}${fmtNum(yStat.unitsNet, 4)} in ${tab.name}</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Total ACB</div>
+        <div class="metric-value">${fmtMoney(snap.totalAcb, 2)}</div>
+        <div class="metric-sub">ROC -${fmtMoney(yStat.roc, 2)} | Ph +${fmtMoney(yStat.phantom, 2)}</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">ACB / Unit</div>
+        <div class="metric-value">${fmtMoney(snap.avgAcb, 4)}</div>
+        <div class="metric-sub">Weighted Average</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">${tab.name} Gain/Loss</div>
+        <div class="metric-value ${gainClass}">${fmtMoney(yStat.realizedGainLoss, 2, true)}</div>
+        <div class="metric-sub">50% Incl: ${fmtMoney(yStat.realizedGainLoss * 0.5, 2, true)}</div>
+      </div>
+    `;
+
+    const removeWrap = document.getElementById('detailPosRemoveWrap');
+    removeWrap.innerHTML = !hasAnyEntries
+      ? `<button type="button" class="btn-danger btn-sm" onclick="removeUnusedPosition('${sym}')">Remove Position</button>`
+      : '';
+
+    const filterBtn = document.getElementById('detailFilterBtn');
+    filterBtn.textContent = state.filterSecurity === sym ? 'Show All Securities' : `Filter ${sym} Only`;
+    filterBtn.onclick = () => {
+      setFilter(state.filterSecurity === sym ? 'ALL' : sym);
+      closeModal('posDetailsModal');
+    };
+
+    document.getElementById('posDetailsModal').classList.add('open');
   }
 
   function renderTabs() {
@@ -1120,30 +1293,36 @@
   function onTypeChange() {
     const type = document.getElementById('txType').value;
     const sharesField = document.getElementById('sharesField');
-    const rocField = document.getElementById('rocField');
+    const adjField = document.getElementById('perUnitAdjField');
+    const commField = document.getElementById('commField');
     const sharesInput = document.getElementById('txShares');
     const priceInput = document.getElementById('txPrice');
 
-    if (type === 'ROC') {
+    if (type === 'ROC' || type === 'Phantom') {
       sharesField.style.display = 'none';
-      document.getElementById('priceLabel').textContent = 'Total ROC ($ CAD) (if not per-unit)';
+      commField.style.display = 'none';
+      const labelPrefix = type === 'ROC' ? 'ROC' : 'Phantom Dist.';
+      document.getElementById('priceLabel').textContent = `Total ${labelPrefix} ($ CAD) (if not per-unit)`;
+      document.getElementById('perUnitAdjLabel').innerHTML = `${labelPrefix} / Unit ($ CAD) <small>(or leave 0 if using Total)</small>`;
       priceInput.required = false;
       sharesInput.required = false;
-      rocField.style.display = 'flex';
+      adjField.style.display = 'flex';
     } else if (type === 'Sell') {
       sharesField.style.display = 'flex';
+      commField.style.display = 'flex';
       document.getElementById('sharesLabel').textContent = 'Quantity Sold (Units)';
       document.getElementById('priceLabel').textContent = 'Sale Price / Unit ($ CAD)';
       priceInput.required = true;
       sharesInput.required = true;
-      rocField.style.display = 'none';
+      adjField.style.display = 'none';
     } else {
       sharesField.style.display = 'flex';
+      commField.style.display = 'flex';
       document.getElementById('sharesLabel').textContent = 'Quantity Bought (Units)';
       document.getElementById('priceLabel').textContent = 'Amount / Unit ($ CAD)';
       priceInput.required = true;
       sharesInput.required = true;
-      rocField.style.display = 'none';
+      adjField.style.display = 'none';
     }
   }
 
@@ -1165,6 +1344,10 @@
     const type = document.getElementById('txType').value;
     const notes = document.getElementById('txNotes').value.trim();
     const sharesVal = parseFloat(document.getElementById('txShares').value) || 0;
+    const priceVal = parseFloat(document.getElementById('txPrice').value) || 0;
+    const perUnitVal = parseFloat(document.getElementById('txPerUnitAdj').value) || 0;
+    const commVal = parseFloat(document.getElementById('txCommission').value) || 0;
+    const isAdj = (type === 'ROC' || type === 'Phantom');
 
     if (type === 'Sell') {
       const computed = computeAllAcb();
@@ -1181,10 +1364,11 @@
       date,
       security,
       type,
-      shares: type === 'ROC' ? 0 : sharesVal,
-      price: type === 'ROC' ? 0 : (parseFloat(document.getElementById('txPrice').value) || 0),
-      rocPerShare: type === 'ROC' ? (parseFloat(document.getElementById('txRocPerShare').value) || 0) : 0,
-      totalRoc: type === 'ROC' ? (parseFloat(document.getElementById('txPrice').value) || 0) : 0,
+      shares: isAdj ? 0 : sharesVal,
+      price: isAdj ? 0 : priceVal,
+      commission: isAdj ? 0 : commVal,
+      perUnitAdj: isAdj ? perUnitVal : 0,
+      totalAdj: isAdj ? priceVal : 0,
       notes
     };
 
@@ -1193,7 +1377,8 @@
 
     document.getElementById('txShares').value = '';
     document.getElementById('txPrice').value = '';
-    document.getElementById('txRocPerShare').value = '';
+    document.getElementById('txPerUnitAdj').value = '';
+    document.getElementById('txCommission').value = '0.00';
     document.getElementById('txNotes').value = '';
 
     renderAll();
@@ -1203,30 +1388,36 @@
   function onEditTypeChange() {
     const type = document.getElementById('editTxType').value;
     const sharesField = document.getElementById('editSharesField');
-    const rocField = document.getElementById('editRocField');
+    const adjField = document.getElementById('editPerUnitAdjField');
+    const commField = document.getElementById('editCommField');
     const sharesInput = document.getElementById('editTxShares');
     const priceInput = document.getElementById('editTxPrice');
 
-    if (type === 'ROC') {
+    if (type === 'ROC' || type === 'Phantom') {
       sharesField.style.display = 'none';
-      document.getElementById('editPriceLabel').textContent = 'Total ROC ($ CAD) (if not per-unit)';
+      commField.style.display = 'none';
+      const labelPrefix = type === 'ROC' ? 'ROC' : 'Phantom Dist.';
+      document.getElementById('editPriceLabel').textContent = `Total ${labelPrefix} ($ CAD) (if not per-unit)`;
+      document.getElementById('editPerUnitAdjLabel').innerHTML = `${labelPrefix} / Unit ($ CAD) <small>(or leave 0 if using Total)</small>`;
       priceInput.required = false;
       sharesInput.required = false;
-      rocField.style.display = 'flex';
+      adjField.style.display = 'flex';
     } else if (type === 'Sell') {
       sharesField.style.display = 'flex';
+      commField.style.display = 'flex';
       document.getElementById('editSharesLabel').textContent = 'Quantity Sold (Units)';
       document.getElementById('editPriceLabel').textContent = 'Sale Price / Unit ($ CAD)';
       priceInput.required = true;
       sharesInput.required = true;
-      rocField.style.display = 'none';
+      adjField.style.display = 'none';
     } else {
       sharesField.style.display = 'flex';
+      commField.style.display = 'flex';
       document.getElementById('editSharesLabel').textContent = 'Quantity Bought (Units)';
       document.getElementById('editPriceLabel').textContent = 'Amount / Unit ($ CAD)';
       priceInput.required = true;
       sharesInput.required = true;
-      rocField.style.display = 'none';
+      adjField.style.display = 'none';
     }
   }
 
@@ -1246,14 +1437,17 @@
     document.getElementById('editTxType').value = entry.type;
     onEditTypeChange();
 
-    if (entry.type === 'ROC') {
+    const isAdj = (entry.type === 'ROC' || entry.type === 'Phantom');
+    if (isAdj) {
       document.getElementById('editTxShares').value = '';
-      document.getElementById('editTxRocPerShare').value = entry.rocPerShare || '';
-      document.getElementById('editTxPrice').value = entry.totalRoc || '';
+      document.getElementById('editTxCommission').value = '';
+      document.getElementById('editTxPerUnitAdj').value = entry.perUnitAdj ?? entry.rocPerShare ?? '';
+      document.getElementById('editTxPrice').value = entry.totalAdj ?? entry.totalRoc ?? '';
     } else {
       document.getElementById('editTxShares').value = entry.shares || '';
       document.getElementById('editTxPrice').value = entry.price || '';
-      document.getElementById('editTxRocPerShare').value = '';
+      document.getElementById('editTxCommission').value = Number(entry.commission || 0).toFixed(2);
+      document.getElementById('editTxPerUnitAdj').value = '';
     }
     document.getElementById('editTxNotes').value = entry.notes || '';
 
@@ -1272,8 +1466,10 @@
     const newType = document.getElementById('editTxType').value;
     const newShares = parseFloat(document.getElementById('editTxShares').value) || 0;
     const newPrice = parseFloat(document.getElementById('editTxPrice').value) || 0;
-    const newRocPerShare = parseFloat(document.getElementById('editTxRocPerShare').value) || 0;
+    const newComm = parseFloat(document.getElementById('editTxCommission').value) || 0;
+    const newPerUnit = parseFloat(document.getElementById('editTxPerUnitAdj').value) || 0;
     const newNotes = document.getElementById('editTxNotes').value.trim();
+    const isAdj = (newType === 'ROC' || newType === 'Phantom');
 
     // Backup old values in case validation fails
     const backup = { ...entry };
@@ -1281,10 +1477,11 @@
     entry.date = newDate;
     entry.security = newSec;
     entry.type = newType;
-    entry.shares = newType === 'ROC' ? 0 : newShares;
-    entry.price = newType === 'ROC' ? 0 : newPrice;
-    entry.rocPerShare = newType === 'ROC' ? newRocPerShare : 0;
-    entry.totalRoc = newType === 'ROC' ? newPrice : 0;
+    entry.shares = isAdj ? 0 : newShares;
+    entry.price = isAdj ? 0 : newPrice;
+    entry.commission = isAdj ? 0 : newComm;
+    entry.perUnitAdj = isAdj ? newPerUnit : 0;
+    entry.totalAdj = isAdj ? newPrice : 0;
     entry.notes = newNotes;
 
     // Validate chronological units across all tabs so no Sell exceeds held units
@@ -1387,95 +1584,72 @@
     const tabData = computed[tab.id];
 
     const grid = document.getElementById('summaryGrid');
-    const cardsHtml = state.positions.map(pos => {
+    const chipsHtml = state.positions.map(pos => {
       const sym = pos.symbol;
       const snap = tabData.snapshot[sym] || { units: 0, totalAcb: 0, avgAcb: 0 };
-      const yStat = tabData.yearStats[sym] || { unitsNet: 0, roc: 0, realizedGainLoss: 0 };
-      const netPrefix = yStat.unitsNet >= 0 ? '+' : '';
-      const gainClass = yStat.realizedGainLoss > 0 ? 'gain-pos' : (yStat.realizedGainLoss < 0 ? 'gain-neg' : '');
-      const hasAnyEntries = state.tabs.some(t => t.entries.some(e => (e.security || e.etf) === sym));
 
       return `
-        <div class="card">
-          <div class="pos-card-header">
+        <div class="pos-chip" onclick="openPositionDetailsModal('${sym}')" title="Click to view full ${sym} ACB breakdown">
+          <div class="pos-chip-top">
             <span class="ticker-pill" style="${getBadgeStyle(sym)}">${sym}</span>
-            <span class="pos-subtitle" title="${escapeHtml(pos.name)}">${escapeHtml(pos.name)}</span>
-            ${!hasAnyEntries
-              ? `<button type="button" class="pos-remove-btn no-print" onclick="removeUnusedPosition('${sym}')" title="Remove unused position">✕</button>`
-              : ''}
+            <span class="pos-chip-hint no-print">↗</span>
           </div>
-          <div class="metrics-row">
-            <div class="metric-box">
-              <div class="metric-label">Total Units</div>
-              <div class="metric-value">${fmtNum(snap.units, 4)}</div>
-              <div class="metric-sub">${netPrefix}${fmtNum(yStat.unitsNet, 4)} in ${tab.name}</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">Total ACB</div>
-              <div class="metric-value">${fmtMoney(snap.totalAcb, 2)}</div>
-              <div class="metric-sub">${tab.name} ROC: -${fmtMoney(yStat.roc, 2)}</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">ACB / Unit</div>
-              <div class="metric-value">${fmtMoney(snap.avgAcb, 4)}</div>
-              <div class="metric-sub">Weighted Avg</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">${tab.name} Gain/Loss</div>
-              <div class="metric-value ${gainClass}">${fmtMoney(yStat.realizedGainLoss, 2, true)}</div>
-              <div class="metric-sub">50% Incl: ${fmtMoney(yStat.realizedGainLoss * 0.5, 2, true)}</div>
-            </div>
-          </div>
+          <div class="pos-chip-acb">ACB/u: <strong>${fmtMoney(snap.avgAcb, 4)}</strong></div>
         </div>
       `;
     }).join('');
 
     const addCardHtml = `
       <div class="add-position-card no-print" onclick="openAddPositionModal()" title="Add a non-registered stock, ETF, or security">
-        <div class="add-plus-circle">+</div>
-        <div style="font-weight:700; font-size:0.92rem;">Add New Position</div>
-        <div style="font-size:0.76rem; margin-top:2px;">Track a stock, ETF, or security</div>
+        <span class="add-plus-circle">+</span>
+        <span>Add Position</span>
       </div>
     `;
 
-    grid.innerHTML = cardsHtml + addCardHtml;
+    grid.innerHTML = chipsHtml + addCardHtml;
 
     const tbody = document.getElementById('ledgerBody');
     const visibleRows = tabData.rows.filter(r => state.filterSecurity === 'ALL' || r.security === state.filterSecurity);
 
     if (visibleRows.length === 0) {
       const msg = hasPositions
-        ? `No entries recorded for <strong>${tab.name}</strong> yet. Use the form above to log your DRIP, manual purchase, ROC, or sale.`
+        ? `No entries recorded for <strong>${tab.name}</strong> yet. Use the form above to log your DRIP, manual purchase, ROC, phantom distribution, or sale.`
         : `No positions added yet. Click <strong>+ Add New Position</strong> above to add your first non-registered equity or security.`;
-      tbody.innerHTML = `<tr><td colspan="12" class="empty-state">${msg}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="13" class="empty-state">${msg}</td></tr>`;
       return;
     }
 
     tbody.innerHTML = visibleRows.map(r => {
-      const badgeClass = r.type === 'DRIP' ? 'type-drip' : (r.type === 'ROC' ? 'type-roc' : (r.type === 'Sell' ? 'type-sell' : 'type-manual'));
-      const priceDisplay = r.type === 'ROC'
-        ? (r.rocPerShare > 0 ? `${fmtMoney(r.rocPerShare, 4)}/unit` : 'Total ROC')
+      const badgeClass = r.type === 'DRIP'
+        ? 'type-drip'
+        : (r.type === 'ROC' ? 'type-roc' : (r.type === 'Phantom' ? 'type-phantom' : (r.type === 'Sell' ? 'type-sell' : 'type-manual')));
+      const isAdj = r.type === 'ROC' || r.type === 'Phantom';
+      const perUnitVal = Number(r.perUnitAdj ?? r.rocPerShare) || 0;
+      const priceDisplay = isAdj
+        ? (perUnitVal > 0 ? `${fmtMoney(perUnitVal, 4)}/unit` : `Total ${r.type}`)
         : fmtMoney(r.price, 4);
-      const unitsStr = r.type === 'ROC'
+      const unitsStr = isAdj
         ? '0.0000'
         : (r.unitsDelta >= 0 ? '+' + fmtNum(r.unitsDelta, 4) : fmtNum(r.unitsDelta, 4));
+      const commStr = (!isAdj && r.commission > 0) ? fmtMoney(r.commission, 2) : '—';
       const gainCell = r.type === 'Sell'
         ? `<strong class="${r.realizedGainLoss >= 0 ? 'gain-pos' : 'gain-neg'}">${fmtMoney(r.realizedGainLoss, 2, true)}</strong>`
         : '—';
 
       return `
         <tr>
-          <td>${r.date}</td>
-          <td><span class="ticker-pill" style="font-size:0.75rem; padding:2px 7px; ${getBadgeStyle(r.security)}">${r.security}</span></td>
-          <td><span class="type-badge ${badgeClass}">${r.type}</span></td>
+          <td class="col-date">${r.date}</td>
+          <td class="col-sec"><span class="ticker-pill" style="font-size:0.75rem; padding:2px 7px; ${getBadgeStyle(r.security)}">${r.security}</span></td>
+          <td class="col-type"><span class="type-badge ${badgeClass}">${r.type}</span></td>
           <td class="num">${unitsStr}</td>
           <td class="num">${priceDisplay}</td>
+          <td class="num">${commStr}</td>
           <td class="num">${fmtMoney(r.displayTotal, 2)}</td>
           <td class="num">${fmtNum(r.runningUnits, 4)}</td>
           <td class="num">${fmtMoney(r.runningTotalAcb, 2)}</td>
           <td class="num"><strong>${fmtMoney(r.runningAvgAcb, 4)}</strong></td>
           <td class="num">${gainCell}</td>
-          <td>${escapeHtml(r.notes || '—')}</td>
+          <td class="col-notes">${escapeHtml(r.notes || '—')}</td>
           <td class="no-print" style="white-space:nowrap;">
             <button class="btn-secondary btn-sm" onclick="openEditModal('${r.id}')" title="Edit entry" style="margin-right:4px;">✎</button>
             <button class="btn-danger btn-sm" onclick="deleteEntry('${r.id}')" title="Delete entry">✕</button>
