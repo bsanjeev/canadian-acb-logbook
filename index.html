@@ -519,7 +519,7 @@
         <strong>Canadian Non-Registered ACB &amp; Capital Gains Rules (Schedule 3):</strong>
         <ul style="margin:6px 0 0 18px; padding:0;">
           <li><strong>Manual Purchases &amp; DRIP Reinvestments:</strong> Add <code>(Quantity × Price per Unit) + Commission</code> to your Total ACB and recalculate your weighted-average ACB/unit.</li>
-          <li><strong>Return of Capital (ROC — T3 Slip Box 42):</strong> Reduces your Total ACB without changing your unit count.</li>
+          <li><strong>Return of Capital (ROC — T3 Slip Box 42):</strong> Reduces your Total ACB without changing your unit count (if cumulative ROC ever reduces ACB below $0, the excess is deemed a capital gain per ITA s. 40(3)).</li>
           <li><strong>Phantom Distribution (Reinvested Non-Cash Distribution):</strong> ETFs often reinvest capital gains internally without issuing new units. Because you pay tax on the T3 slip amount, it <strong>increases your Total ACB</strong> (<code>Per-Unit Factor × Held Units</code> or Total Amount) with <code>0</code> change in unit count, preventing double taxation.</li>
           <li><strong>Sell / Disposition &amp; Commissions:</strong> Subtracts <code>Units Sold × Current ACB/Unit</code> from your Total ACB (keeping per-unit ACB unchanged for remaining units) and calculates <strong>Realized Capital Gain/Loss</strong> = <code>Gross Proceeds − ACB of Units Sold − Sell Commission</code>. (Watch CRA's 30-day superficial loss rule if a purchase or DRIP occurs within 30 days of a sale at a loss.)</li>
           <li><strong>Pool Identical Securities:</strong> If you hold the same ticker across multiple non-registered brokerage accounts, CRA requires pooling them together in one ACB logbook. Exclude TFSA/RRSP/FHSA accounts.</li>
@@ -923,7 +923,7 @@
           r.runningUnits.toFixed(4),
           r.runningTotalAcb.toFixed(2),
           r.runningAvgAcb.toFixed(4),
-          r.type === 'Sell' ? r.realizedGainLoss.toFixed(2) : '0.00',
+          (r.type === 'Sell' || r.realizedGainLoss !== 0) ? r.realizedGainLoss.toFixed(2) : '0.00',
           r.notes || ''
         ].map(csvEscape).join(',');
       })
@@ -990,10 +990,16 @@
         } else if (tx.type === 'ROC') {
           const perSh = Number(tx.perUnitAdj ?? tx.rocPerShare) || 0;
           const totalRoc = perSh > 0 ? (perSh * r.units) : (Number(tx.totalAdj ?? tx.totalRoc) || 0);
+          const excessRocGain = Math.max(0, totalRoc - r.totalAcb);
           displayTotal = -totalRoc;
           r.totalAcb = Math.max(0, r.totalAcb - totalRoc);
+          if (r.totalAcb < 1e-9) r.totalAcb = 0;
           r.totalRoc += totalRoc;
           yearStats[sym].roc += totalRoc;
+          if (excessRocGain > 1e-9) {
+            realizedGainLoss = excessRocGain;
+            yearStats[sym].realizedGainLoss += excessRocGain;
+          }
         } else if (tx.type === 'Phantom') {
           const perSh = Number(tx.perUnitAdj) || 0;
           const totalPhantom = perSh > 0 ? (perSh * r.units) : (Number(tx.totalAdj) || 0);
@@ -1014,7 +1020,13 @@
           displayTotal = netProceeds;
 
           r.units = Math.max(0, r.units - soldUnits);
-          r.totalAcb = r.units === 0 ? 0 : Math.max(0, r.totalAcb - acbOfSoldUnits);
+          if (r.units < 1e-9) {
+            r.units = 0;
+            r.totalAcb = 0;
+          } else {
+            r.totalAcb = Math.max(0, r.totalAcb - acbOfSoldUnits);
+            if (r.totalAcb < 1e-9) r.totalAcb = 0;
+          }
           yearStats[sym].unitsNet -= soldUnits;
           yearStats[sym].realizedGainLoss += realizedGainLoss;
         }
@@ -1330,6 +1342,34 @@
     document.getElementById('rocInfoBox').classList.toggle('open');
   }
 
+  function validateChronologicalHoldings() {
+    const runningUnits = {};
+    for (const t of state.tabs) {
+      const sorted = [...t.entries].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+      for (const tx of sorted) {
+        const sym = (tx.security || tx.etf || '').toUpperCase();
+        if (!(sym in runningUnits)) runningUnits[sym] = 0;
+        if (tx.type === 'DRIP' || tx.type === 'Manual') {
+          runningUnits[sym] += Math.abs(Number(tx.shares) || 0);
+        } else if (tx.type === 'Sell') {
+          const soldUnits = Math.abs(Number(tx.shares) || 0);
+          if (soldUnits > runningUnits[sym] + 1e-7) {
+            return {
+              valid: false,
+              security: sym,
+              date: tx.date,
+              heldUnits: runningUnits[sym],
+              soldUnits
+            };
+          }
+          runningUnits[sym] = Math.max(0, runningUnits[sym] - soldUnits);
+          if (runningUnits[sym] < 1e-9) runningUnits[sym] = 0;
+        }
+      }
+    }
+    return { valid: true };
+  }
+
   function addTransaction(e) {
     e.preventDefault();
     if (state.positions.length === 0) {
@@ -1349,15 +1389,6 @@
     const commVal = parseFloat(document.getElementById('txCommission').value) || 0;
     const isAdj = (type === 'ROC' || type === 'Phantom');
 
-    if (type === 'Sell') {
-      const computed = computeAllAcb();
-      const heldUnits = (computed[tab.id].snapshot[security] || { units: 0 }).units;
-      if (sharesVal > heldUnits + 0.00001) {
-        showToast(`Cannot sell ${sharesVal} units — only ${fmtNum(heldUnits, 4)} ${security} units held.`);
-        return;
-      }
-    }
-
     const entry = {
       id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
       createdAt: Date.now(),
@@ -1373,6 +1404,13 @@
     };
 
     tab.entries.push(entry);
+    const check = validateChronologicalHoldings();
+    if (!check.valid) {
+      tab.entries.pop();
+      showToast(`Cannot add sale: ${check.security} Sell on ${check.date} (${fmtNum(check.soldUnits, 4)}) exceeds held units (${fmtNum(check.heldUnits, 4)}) on that date.`);
+      return;
+    }
+
     persistToBrowserCache();
 
     document.getElementById('txShares').value = '';
@@ -1484,26 +1522,12 @@
     entry.totalAdj = isAdj ? newPrice : 0;
     entry.notes = newNotes;
 
-    // Validate chronological units across all tabs so no Sell exceeds held units
-    const computed = computeAllAcb();
-    for (const t of state.tabs) {
-      let runningSecUnits = 0;
-      // Get starting units before this tab
-      const tabIdx = state.tabs.findIndex(x => x.id === t.id);
-      if (tabIdx > 0) {
-        const prevTab = state.tabs[tabIdx - 1];
-        runningSecUnits = (computed[prevTab.id].snapshot[newSec] || { units: 0 }).units;
-      }
-      for (const r of computed[t.id].rows) {
-        if (r.security === newSec) {
-          if (r.type === 'Sell' && Math.abs(r.unitsDelta) > runningSecUnits + 0.00001) {
-            Object.assign(entry, backup);
-            showToast(`Invalid edit: ${newSec} Sell on ${r.date} exceeds held units (${fmtNum(runningSecUnits, 4)}).`);
-            return;
-          }
-          runningSecUnits = r.runningUnits;
-        }
-      }
+    // Validate chronological units across all securities and tabs
+    const check = validateChronologicalHoldings();
+    if (!check.valid) {
+      Object.assign(entry, backup);
+      showToast(`Invalid edit: ${check.security} Sell on ${check.date} (${fmtNum(check.soldUnits, 4)}) exceeds held units (${fmtNum(check.heldUnits, 4)}).`);
+      return;
     }
 
     persistToBrowserCache();
@@ -1514,7 +1538,17 @@
 
   function deleteEntry(txId) {
     const tab = getActiveTab();
-    tab.entries = tab.entries.filter(x => x.id !== txId);
+    const idx = tab.entries.findIndex(x => x.id === txId);
+    if (idx === -1) return;
+    const [removed] = tab.entries.splice(idx, 1);
+
+    const check = validateChronologicalHoldings();
+    if (!check.valid) {
+      tab.entries.splice(idx, 0, removed);
+      showToast(`Cannot delete: ${check.security} Sell on ${check.date} requires these units.`);
+      return;
+    }
+
     persistToBrowserCache();
     renderAll();
     showToast('Entry removed');
@@ -1632,8 +1666,12 @@
         ? '0.0000'
         : (r.unitsDelta >= 0 ? '+' + fmtNum(r.unitsDelta, 4) : fmtNum(r.unitsDelta, 4));
       const commStr = (!isAdj && r.commission > 0) ? fmtMoney(r.commission, 2) : '—';
-      const gainCell = r.type === 'Sell'
-        ? `<strong class="${r.realizedGainLoss >= 0 ? 'gain-pos' : 'gain-neg'}">${fmtMoney(r.realizedGainLoss, 2, true)}</strong>`
+      const showGain = r.type === 'Sell' || (r.type === 'ROC' && r.realizedGainLoss > 0);
+      const gainTitle = (r.type === 'ROC' && r.realizedGainLoss > 0)
+        ? ' title="ITA s. 40(3) deemed capital gain: ROC exceeded ACB"'
+        : '';
+      const gainCell = showGain
+        ? `<strong class="${r.realizedGainLoss >= 0 ? 'gain-pos' : 'gain-neg'}"${gainTitle}>${fmtMoney(r.realizedGainLoss, 2, true)}</strong>`
         : '—';
 
       return `
