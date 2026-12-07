@@ -7,7 +7,7 @@ A lightweight, offline, single-file HTML logbook for tracking ACB and realized c
 - **CRA Weighted-Average Cost Calculation:** Automatically tracks running units, Total ACB, and weighted-average ACB per unit across five transaction types:
   - **DRIP (Dividend Reinvestment):** Adds reinvested units, cost, and any applicable fees to your Total ACB.
   - **Manual Purchase:** Adds purchased shares, cost, and trading commissions to your Total ACB.
-  - **Return of Capital (ROC):** Reduces Total ACB (per-unit factor or lump-sum from T3 Box 42) without altering unit count.
+  - **Return of Capital (ROC):** Reduces Total ACB (per-unit factor or lump-sum from T3 Box 42) without altering unit count. If cumulative ROC reduces ACB below `$0.00`, the excess is automatically recorded as a deemed capital gain per **ITA s. 40(3)**.
   - **Phantom Distribution (Non-Cash):** Increases Total ACB (per-unit factor or lump-sum) with zero change in unit count so reinvested T3 capital gains are not double-taxed.
   - **Sell / Disposition:** Deducts the ACB of sold units (`Units Sold × Current ACB/Unit`) while preserving per-unit ACB for remaining shares, deducts sell commissions from proceeds, and calculates Realized Capital Gain/Loss and the 50% taxable inclusion amount.
 - **Trading Commission Accounting:** Dedicated **Commission ($ CAD)** field (defaulting to `$0.00`) that automatically adds buy commissions to cost base and deducts sell commissions from disposition proceeds.
